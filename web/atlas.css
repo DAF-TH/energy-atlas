@@ -144,3 +144,15 @@ h2 { font-size: clamp(24px, 2.05vw, 31px); line-height: 1.08; letter-spacing: -.
 @media (max-width: 375px) {
   .metric-control { align-items: flex-start; flex-direction: column; }
 }
+
+.scenario-heading { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+#reset-scenario { min-height: 28px; padding: 3px 7px; font-size: 12px; }
+.scenario-control { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; margin: 5px 0; }
+.scenario-control output { font-weight: 700; }
+.scenario-control input { grid-column: 1 / -1; width: 100%; height: 24px; margin: 0; accent-color: #526b48; }
+.range-endpoints { grid-column: 1 / -1; display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; }
+.scenario-values { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 10px; }
+.scenario-values > div { min-width: 0; }
+.scenario-values dt { font-size: 12px; color: var(--muted); }
+.scenario-values dd { font-size: 14px; font-weight: 650; overflow-wrap: anywhere; }
+#scenario-note:empty { display: none; }

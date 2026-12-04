@@ -24,9 +24,15 @@
         <div class="metric-control">
           <label for="metric">Map metric</label>
           <select id="metric" disabled>
-            <option value="energy">Energy consumption</option>
-            <option value="billing">Billed amount</option>
-            <option value="customers">Billed customers</option>
+            <optgroup label="Baseline">
+              <option value="energy">Energy consumption</option>
+              <option value="billing">Billed amount</option>
+              <option value="customers">Billed customers</option>
+            </optgroup>
+            <optgroup label="Efficiency scenario">
+              <option value="energySavings">Potential energy savings</option>
+              <option value="financialSavings">Potential financial savings</option>
+            </optgroup>
           </select>
         </div>
         <button id="fit" type="button" disabled>Fit district</button>
@@ -59,6 +65,21 @@
         <section class="section" aria-labelledby="totals-heading">
           <h3 id="totals-heading">Billing overview</h3>
           <dl id="totals" class="totals" aria-live="polite"></dl>
+        </section>
+        <section class="section scenario" aria-labelledby="scenario-heading">
+          <div class="scenario-heading">
+            <h3 id="scenario-heading">Efficiency scenario</h3>
+            <button id="reset-scenario" type="button">Reset scenario</button>
+          </div>
+          <div class="scenario-control">
+            <label for="reduction">Consumption reduction</label>
+            <output id="reduction-value" for="reduction">0%</output>
+            <input id="reduction" type="range" min="0" max="30" step="1" value="0">
+            <div class="range-endpoints" aria-hidden="true"><span>0%</span><span>30%</span></div>
+          </div>
+          <div id="scenario-results"></div>
+          <p id="scenario-note" class="detail" role="status"></p>
+          <p class="detail">Hypothetical monthly scenario. Fixed charges, rates, and customer behavior remain unchanged. Synthetic energy data.</p>
         </section>
         <section class="section" aria-labelledby="comparison-heading">
           <h3 id="comparison-heading">Geographic comparison</h3>

@@ -23,3 +23,7 @@ The [geographic design](geographic-design.md#acceptance-and-requirements) tracks
 - Deliver local setup and execution instructions, including the public document root and data preparation steps.
 
 The [Stage 04 visual acceptance checks](visual-design.md#acceptance-and-traceability) trace map and analytics behavior to FR-01–06, FR-08–09, and FC-001–003.
+
+## Stage 05 decision support checks
+
+FR-07 and FR-09 use [FCS v1.1](functional-calculations.md) and the [decision support specification](decision-support.md). Verify the interactive range, state persistence, fixed 30% map scale, regional and ZIP reconciliation, zero-reduction precedence, independent energy results, and explicit financial diagnostics. An empty segment retains the no-observations state.

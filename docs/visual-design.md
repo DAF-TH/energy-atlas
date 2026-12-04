@@ -55,3 +55,7 @@ Headless Chromium runs passed at all three sizes for the regional totals, polygo
 - Reduced panel content height from 791 to 714 px in the same 1280×720 commercial scenario, about 10%. Spacing was reduced around sections, totals and comparisons. Type sizes, customer dot proportions, exact counts, the map-first split, and the panel footer remain available.
 
 Actual captures are in `/workspace/stage04-r03-review/` on the review machine. Open the PNG from its task link and use **Save as** to export it. On another checkout, use the local startup instructions above, set browser responsive mode to 1280×720, select Commercial and Billed amount, and use the browser developer tools’ **Capture screenshot** command. Repeat at 390×844 for the mobile view. Use the approved OSM host for live captures.
+
+## Stage 05 decision support extension
+
+The locked Stage 04 geometry, editorial split, type, and baseline metric palette carry forward. The Efficiency scenario section follows Billing overview with a native range, exact-value field notes, and a compact reset. Two new metrics use a dedicated moss palette and stable 30% district reference. The comparison retains all four ZIPs when one is selected. See [decision support](decision-support.md) for the interaction, scope, and availability rules. Stage 04 payload figures above are historical.

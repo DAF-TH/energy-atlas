@@ -1,6 +1,7 @@
 import {
   INITIAL, POSTALS, SEGMENTS, METRICS, validateAssets, selection, summarize,
   districtScale, formatMetric, formatMWh, formatBoundary, compactBoundary, formatScaled,
+  calculateScenario, savingsScale, formatScenarioMWh, formatPercent, MAX_INTERACTIVE_REDUCTION,
 } from "./atlas-data.mjs";
 
 const BASEMAP = {
@@ -11,6 +12,11 @@ const byId = id => document.getElementById(id);
 const segmentLabel = { all: "All segments", RESIDENTIAL: "Residential", COMMERCIAL: "Commercial", INDUSTRIAL: "Industrial" };
 const segmentColor = { RESIDENTIAL: "#788c69", COMMERCIAL: "#c5ad76", INDUSTRIAL: "#b87960" };
 const period = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+const financialReasons = {
+  "missing-rates": "Some consumption has no known avoidable rate.",
+  "inconsistent-billing": "Projected savings exceed baseline billing.",
+  "inconsistent-postal": "Projected savings exceed baseline billing in a selected postal area.",
+};
 let state = { ...INITIAL };
 let data;
 let map;
@@ -50,7 +56,11 @@ async function fetchAsset(filename) {
 
 function change(action, value) {
   state = selection(state, action, value);
-  render();
+  if ((action === "reductionPercent" || action === "resetScenario") && !METRICS[state.metric].scale) {
+    renderScenario(summarize(data.records, state.postal, state.segment));
+  } else {
+    render();
+  }
 }
 
 function fitDistrict() {
@@ -192,17 +202,31 @@ function renderLegend(scale) {
     const last = index === scale.classes.length - 1;
     const short = !scale.equal && shortLow !== shortHigh && (shortLow !== low || shortHigh !== high);
     abbreviated ||= short;
-    const range = scale.equal ? `Equal values · ${low}` :
+    const range = scale.equal ? `${metric.scale ? "Valid zero" : "Equal values"} · ${low}` :
       last ? `${low}–${high} (inclusive)` : `${low} to < ${high}`;
     item(compact, entry.color, short ? `${shortLow}–${shortHigh}` :
       scale.equal ? range : last ? `${low}–${high}` : `${low}–<${high}`);
     item(exact, entry.color, range);
+  }
+  for (const [active, color, text] of [
+    [scale.noReference, scale.unavailableColor, "No valid 30% reference"],
+    [scale.areas.some(area => area.status === "unscaled-zero"), scale.zeroColor, "Valid zero savings"],
+    [scale.areas.some(area => area.status in financialReasons), scale.unavailableColor, "Financial projection unavailable"],
+    [scale.areas.some(area => area.status === "outside-reference"), scale.exceptionColor, "Value outside the reference scale"],
+  ]) {
+    if (active) {
+      item(compact, color, text);
+      item(exact, color, text);
+    }
   }
   if (scale.areas.some(area => !area.observed)) {
     item(compact, scale.emptyColor, "No observed customers");
     item(exact, scale.emptyColor, "No observed customers");
   }
   legend.replaceChildren(element("h3", `${metric.name} · ${metric.unit}`), compact);
+  if (metric.scale && scale.classes.length) {
+    legend.append(element("p", `${state.reductionPercent}% scenario · 30% scale`, "detail"));
+  }
   if (abbreviated) {
     const details = element("details");
     details.append(element("summary", "Approx. ranges · exact bounds"), exact);
@@ -229,9 +253,63 @@ function renderTotals(totals) {
   }));
 }
 
+function renderScenario(totals) {
+  const slider = byId("reduction");
+  slider.value = state.reductionPercent;
+  slider.setAttribute("aria-valuetext", `${state.reductionPercent}% reduction`);
+  byId("reduction-value").textContent = `${state.reductionPercent}%`;
+  const note = byId("scenario-note");
+  const results = byId("scenario-results");
+  results.replaceChildren();
+  if (!totals.observed) {
+    note.textContent = "No observed customers in this selection.";
+    return;
+  }
+  const areas = state.postal === "all" ?
+    POSTALS.map(postal => summarize(data.records, postal, state.segment)) : [];
+  const result = calculateScenario(totals, state.reductionPercent, areas);
+  const money = value => value === null ? "Unavailable" : formatMetric(value, "financialSavings");
+  const entries = [
+    ["Potential energy savings", `${formatScenarioMWh(result.energySavings)} MWh`],
+    ["Potential financial savings", money(result.financialSavings)],
+    ["Remaining consumption", `${formatScenarioMWh(result.remainingEnergy)} MWh`],
+    ["Remaining billing", money(result.remainingBilling)],
+    ["Effective billing reduction", formatPercent(result.billingReduction)],
+    ["Energy-rate coverage", formatPercent(result.coverage)],
+  ];
+  const list = element("dl", undefined, "scenario-values");
+  for (const [term, value] of entries) {
+    const row = element("div");
+    row.append(element("dt", term), element("dd", value));
+    list.append(row);
+  }
+  results.append(list);
+  const messages = [];
+  if (result.financialStatus !== "complete") messages.push(financialReasons[result.financialStatus]);
+  else if (state.reductionPercent === 0 && totals.unratedEnergy > 0n) {
+    messages.push("A positive reduction requires known rates for all consumption.");
+  }
+  if (result.coverage === null) messages.push("Rate coverage requires positive consumption.");
+  if (totals.billing === 0n && result.financialStatus === "complete") {
+    messages.push("Effective billing reduction requires a positive baseline bill.");
+  }
+  note.textContent = messages.join(" ");
+}
+
+function areaValue(area) {
+  if (!area.observed) return "No observations";
+  if (area[state.metric] === null) return "Unavailable";
+  const value = formatMetric(area[state.metric], state.metric);
+  return area.status === "outside-reference" ? `${value} †` : value;
+}
+
 const comparisonButtons = new Map();
 function renderComparison(scale) {
-  byId("comparison-detail").textContent = `District-wide · ${segmentLabel[state.segment]} · ${METRICS[state.metric].unit}`;
+  const metric = METRICS[state.metric];
+  byId("comparison-detail").textContent = [
+    "District-wide", segmentLabel[state.segment],
+    metric.scale ? `${state.reductionPercent}% scenario` : null, metric.unit,
+  ].filter(Boolean).join(" · ");
   for (const area of scale.areas) {
     const button = comparisonButtons.get(area.postal);
     const selected = state.postal === area.postal;
@@ -240,13 +318,17 @@ function renderComparison(scale) {
     bar.setAttribute("aria-hidden", "true");
     const fill = element("span");
     // Ratio is for graphical width only. All reported numbers remain exact.
-    const share = scale.maximum ? Number(area[state.metric] * 10000n / scale.maximum) / 100 : 0;
+    const share = scale.maximum && area[state.metric] !== null && area.status !== "outside-reference" ?
+      Number(area[state.metric] * 10000n / scale.maximum) / 100 : 0;
     fill.style.setProperty("--share", `${share}%`);
     fill.style.setProperty("--swatch", area.color);
     bar.append(fill);
-    const value = area.observed ? formatMetric(area[state.metric], state.metric) : "No observations";
+    const value = areaValue(area);
+    const reason = financialReasons[area.status] ??
+      (area.status === "outside-reference" ? "Outside the 30% reference scale." : "");
+    button.title = reason;
     button.replaceChildren(element("span", area.postal), bar, element("span", value));
-    button.setAttribute("aria-label", `${layers.get(area.postal).feature.properties.label}, ${area.postal}: ${value}`);
+    button.setAttribute("aria-label", `${layers.get(area.postal).feature.properties.label}, ${area.postal}: ${value} ${reason}`.trim());
   }
 }
 
@@ -291,20 +373,28 @@ function render() {
   byId("scope-detail").textContent = [
     selected?.feature.properties.postal_code, segmentLabel[state.segment], byId("period").textContent,
   ].filter(Boolean).join(" · ");
-  const scale = districtScale(data.records, state.segment, state.metric);
+  const metric = METRICS[state.metric];
+  const scale = metric.scale ? savingsScale(data.records, state.segment, state.metric, state.reductionPercent) :
+    districtScale(data.records, state.segment, state.metric);
   for (const area of scale.areas) {
     const layer = layers.get(area.postal);
     layer.setStyle({
       fillColor: area.color, fillOpacity: .40, opacity: 1,
       color: state.postal === area.postal ? "#344738" : "#657365",
       weight: state.postal === area.postal ? 2.7 : 1.15,
-      dashArray: area.observed ? null : "4 3",
+      dashArray: !area.observed ? "4 3" : area[state.metric] === null ? "1 4" : null,
     });
+    const unit = area.observed && area[state.metric] !== null ? ` ${metric.unit}` : "";
+    const reason = financialReasons[area.status] ??
+      (area.status === "outside-reference" ? "Outside the 30% reference scale." : "");
+    layer.setTooltipContent(element("span",
+      `${layer.feature.properties.label} · ${area.postal} · ${areaValue(area)}${unit}${reason ? ` · ${reason}` : ""}`));
   }
   selected?.bringToFront();
   renderLegend(scale);
   const totals = summarize(data.records, state.postal, state.segment);
   renderTotals(totals);
+  renderScenario(totals);
   renderComparison(scale);
   renderComposition(totals);
   avoidLabelCollisions();
@@ -340,6 +430,9 @@ async function boot() {
   for (const id of ["postal", "segment", "metric"]) {
     byId(id).addEventListener("change", event => change(id, event.target.value));
   }
+  byId("reduction").max = MAX_INTERACTIVE_REDUCTION;
+  byId("reduction").addEventListener("input", event => change("reductionPercent", event.target.valueAsNumber));
+  byId("reset-scenario").addEventListener("click", () => change("resetScenario"));
   byId("reset").addEventListener("click", () => change("reset"));
   byId("fit").addEventListener("click", fitDistrict);
   for (const id of ["legend", "analysis", "map-source"]) byId(id).hidden = false;
