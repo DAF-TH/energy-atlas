@@ -32,3 +32,11 @@ Stage 02 can use this validated table after review. Pilot geography and the brow
 The Product Owner selected New Jersey, United States, with USD and the en-US locale. The [A01 amendment](project-brief-amendment-a01.md) supersedes the earlier pending currency decision and the original BRL pilot assumptions. The four area labels remain provisional. Stage 03 will evaluate US Census ZCTA feasibility and select ZIP codes as five-character strings.
 
 Regenerated the Delta table from the updated synthetic parameters using seed 42. The prior BRL table was retained as a local ignored backup and no foreign exchange conversion was applied. Read-back verified 1,000 distinct customers, 911,978.09 kWh, and USD 200,424.63 billed. All 15 tests passed. See the [synthetic data guide](synthetic-data.md) for the current quality assessment.
+
+## Stage 02 — Analytical Processing
+
+Verified the approved main baseline at `83d01f9` and reused the existing A01 USD table. The pinned deltalake and PyArrow integration read the Delta snapshot, and in-memory DuckDB validated and aggregated the registered Arrow table. Tests confirmed that removed Delta records are excluded and invalid inputs leave an existing export intact.
+
+The [analytical data contract](analytical-data-contract.md) defines eight default postal-and-segment aggregates with exact decimal strings and separate rated and unrated energy. The [functional calculation specification](functional-calculations.md) traces 13 calculations to the approved requirements and separates Stage 02 operand checks from later simulator verification.
+
+The regional export reconciled 1,000 customers, 911,978.09 kWh, and USD 200,424.63. The exact known avoidable cost was USD 182,424.352400, with full energy-rate coverage. All 33 tests passed. The generated JSON is local and Git-ignored. Stage 03 still requires ZIP and ZCTA feasibility and selection after review.

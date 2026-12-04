@@ -8,9 +8,7 @@ A lightweight, static, map-centered web application developed as a practical pro
 
 ## Source of Truth
 
-The approved product requirements are defined in:
-
-`docs/project-brief.md`
+Follow `docs/project-brief.md` and its approved amendments, including `docs/project-brief-amendment-a01.md`. An approved amendment governs the requirements it revises.
 
 Preserve approved requirements and architectural decisions. Report conflicts before changing them.
 
