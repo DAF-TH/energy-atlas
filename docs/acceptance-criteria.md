@@ -12,6 +12,8 @@ These checks apply when the corresponding features are implemented. The [approve
 | FR-09 | The interface discloses synthetic data status, billing period, currency, geographic sources, and scenario assumptions. Map metrics communicate measured values without classifying high consumption as confirmed inefficiency. |
 | NFR-01–08 | The static app runs locally over HTTP. Only aggregate data reaches the browser. Filters and scenarios respond promptly. The map-first layout works on desktop and stacks on small screens. Controls have labels, contrast is readable, and values are available without relying on color alone. |
 
+The [functional calculation specification](functional-calculations.md) traces the FR-01–04 and FR-07 calculations to acceptance checks and Stage 02 test evidence. The [analytical data contract](analytical-data-contract.md) covers FR-08 export validation and the FR-09 metadata.
+
 ## Validation strategy
 
 - Use Pytest to cover schema, reproducibility, invalid-input and boundary cases, source-to-KPI reconciliation, and scenario calculations including missing avoidable rates.
