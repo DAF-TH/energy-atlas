@@ -21,3 +21,5 @@ The [geographic design](geographic-design.md#acceptance-and-requirements) tracks
 - Use Pytest to cover schema, reproducibility, invalid-input and boundary cases, source-to-KPI reconciliation, and scenario calculations including missing avoidable rates.
 - Check representative browser workflows for synchronized filters, metric and legend changes, reset, simulator behavior, and desktop and mobile layouts. Verify that served assets contain only aggregate and geographic data.
 - Deliver local setup and execution instructions, including the public document root and data preparation steps.
+
+The [Stage 04 visual acceptance checks](visual-design.md#acceptance-and-traceability) trace map and analytics behavior to FR-01–06, FR-08–09, and FC-001–003.

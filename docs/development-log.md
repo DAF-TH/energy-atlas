@@ -50,3 +50,15 @@ Added offline preparation and tests for geometry validity, connectivity, topolog
 ### Stage 03-R01 acquisition recovery
 
 The official documentation and TIGERweb requests succeeded on retry. Retained the original four candidates after verifying shared boundaries and New Jersey coverage. Generated four actual ZCTA features and migrated the active USD table while keeping a local backup. All 1,000 customer rows and eight aggregates were identical after applying the documented ZIP mapping. The measured local runtime data total was 58,664 bytes, and all 40 tests passed. OpenStreetMap Standard is the initial candidate based on current policy; its separate tile host was denied by the Cloud proxy. The preview uses verified local geometry. See the [geographic design](geographic-design.md) for the matrix, provenance, and remaining live tile checks.
+
+## Stage 04 — Architectural Map Prototype
+
+Built the static Princeton atlas with pinned local Leaflet, the approved watercolor classification, synchronized postal and segment controls, exact FC-001–003 totals, and field notes. The Stage 03 runtime data remained 58,664 bytes. See the [visual design specification](visual-design.md) for the approved decisions and verification.
+
+The full Python suite passed 40 tests, and the native Node suite passed five tests. Headless Chromium passed desktop, laptop, mobile, and missing or invalid asset checks. The live OSM tile probe returned Cloud proxy CONNECT 403, so the geometry-only mode was verified. Awaiting human visual review. Stage 05 has not begun.
+
+### Stage 04-R03 — Controlled visual refinements
+
+Compared 35%, 40%, and 45% watercolor fills over live OpenStreetMap tiles and selected 40%. Compact legend labels preserve exact class bounds in a native disclosure. The mobile key now uses two columns. Greater Princeton’s label can use an alternate in-polygon anchor when its original anchor collides with Central Princeton. Reduced the laptop commercial panel’s content height from 791 to 714 px without reducing type sizes or changing any geographic or analytical data.
+
+All 40 Python tests and six native Node tests passed. Chromium verified live desktop, laptop and mobile views, neighborhood zoom, ZIP and segment synchronization, keyboard access to exact ranges, and simulated tile failure. Local runtime data remains 58,664 bytes. The Stage 04 draft checkpoint is for engineering review and final artistic approval.

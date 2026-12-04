@@ -27,3 +27,5 @@ The approved Princeton hybrid map combines local Census ZCTA and analytical asse
 - Preserve enough aggregate information to calculate financial savings from avoidable energy rates and detect missing rate coverage. Define and test that export contract in Stage 02. Document any hypothetical rate explicitly.
 - Use a lightweight two-dimensional Leaflet map and distinguish official postal boundaries from proxies. Confirm map asset delivery, attribution, and local execution requirements during geographic feasibility review.
 - Use local processing and static HTTP. The MVP requires no persistent backend, database service, heavy frontend framework, or cloud infrastructure.
+
+The [Stage 04 visual specification](visual-design.md) documents the static Leaflet shell, local asset validation, exact KPI aggregation, interaction state, and optional tile layer.
