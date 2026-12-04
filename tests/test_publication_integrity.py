@@ -7,7 +7,7 @@ from urllib.parse import urlsplit
 
 import pytest
 
-from scripts.release_files import MANIFEST, PRODUCT, PUBLIC
+from scripts.release_files import HTTP_PUBLIC, MANIFEST, PRODUCT, PUBLIC
 from scripts.verify_publication import parse_manifest, verify
 
 
@@ -67,7 +67,18 @@ def web_server():
 def test_every_file_and_manifest_are_checked(web_server):
     base, _, manifest, visited = web_server
     verify(base, manifest, REVISION, VERSION)
-    assert len(visited) == len(PUBLIC) and set(visited) == PUBLIC
+    assert len(visited) == len(HTTP_PUBLIC) and set(visited) == HTTP_PUBLIC
+
+
+def test_deployment_control_file_need_not_be_served(web_server):
+    base, files, manifest, visited = web_server
+    del files[".nojekyll"]
+    verify(base, manifest, REVISION, VERSION)
+    assert ".nojekyll" not in visited
+    assert set(visited) == HTTP_PUBLIC
+    assert ".nojekyll" in parse_manifest(manifest)
+    with pytest.raises(ValueError, match="missing allowlisted"):
+        parse_manifest(b"\n".join(line for line in manifest.splitlines() if not line.endswith(b"  .nojekyll")) + b"\n")
 
 
 @pytest.mark.parametrize("corruption", ["self-consistent replacement", "changed markup", "missing file", "redirect"])
@@ -91,6 +102,7 @@ def test_refuses_corrupted_live_publication(web_server, corruption):
         with pytest.raises(HTTPError) as error:
             verify(base, manifest, REVISION, VERSION)
         assert error.value.code == (404 if corruption == "missing file" else 302)
+        assert "Public file: atlas.mjs" in error.value.__notes__
 
 
 @pytest.mark.parametrize("path", ["../secret", "/etc/passwd", "C:/secret", "https://example.invalid/file",
