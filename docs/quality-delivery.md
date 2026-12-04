@@ -25,3 +25,16 @@
 | DS-R11 | Optional billing graphic omitted | Approved scenario panel structure retained. |
 
 Existing cross-asset validation, exact avoidable-rate inputs, loopback serving and accessible ZIP controls remain covered. See [qualification evidence](quality-assurance.md), [release manifest](release-manifest.md), and [deployment controls](deployment.md).
+
+## Stage 06-C refinement register
+
+| Finding | Implementation and evidence |
+| --- | --- |
+| QD-R01 | Explicit candidate and authorized official ZIP modes. Disposable-repo tests check deterministic official archives, the Pages tree, and notice delivery. |
+| QD-R02 | Official mode checks the authorized HEAD, clean tracked checkout, Git blobs, qualified inputs, and approved runtime hashes. Candidate metadata discloses tracked changes and untracked runtime inputs. |
+| QD-R03 | Trusted build manifest travels in a separate workflow artifact. Loopback tests exercise every file, corrupt manifests and content, malformed paths, missing files, and redirects. |
+| QD-R04 | Manual main-only dispatch, owner-authorized annotated version tag, and live GitHub API evidence of successful CI for the exact main-push revision. Operational owner approval remains required. |
+| QD-R05 | Verified immutable action updates for Node 24 and removed the optional Pages configuration action. Verify warnings in hosted qualification. |
+| QD-R06 | Windows PowerShell, keyboard, and screen-reader instructions in [Manual qualification](manual-qualification.md). Physical Windows and screen-reader qualification remain pending. |
+
+[IP Governance v1.0](intellectual-property.md) records the proprietary evaluation policy. An official package requires verified holder confirmation. [Deployment sequence](deployment.md)

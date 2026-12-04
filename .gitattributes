@@ -2,3 +2,4 @@
 sources/census/princeton-zcta-2020.geojson -text
 web/** -text
 THIRD_PARTY_NOTICES.md text eol=lf
+RIGHTS_NOTICE.txt text eol=lf

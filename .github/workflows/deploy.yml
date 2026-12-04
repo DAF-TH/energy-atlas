@@ -1,4 +1,4 @@
-name: Authorize candidate deployment to Pages
+name: Deploy an authorized release to Pages
 on:
   workflow_dispatch:
     inputs:
@@ -11,8 +11,12 @@ on:
         required: true
         type: string
 
-permissions:
-  contents: read
+      qualification_run:
+        description: Successful Quality gates main-push run ID for this exact revision
+        required: true
+        type: string
+
+permissions: {}
 
 concurrency:
   group: production-pages
@@ -25,9 +29,9 @@ jobs:
     timeout-minutes: 25
     permissions:
       contents: read
-      pages: read
+      actions: read
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -35,22 +39,35 @@ jobs:
         env:
           APPROVED_REVISION: ${{ inputs.approved_revision }}
           RELEASE_VERSION: ${{ inputs.release_version }}
+          QUALIFICATION_RUN: ${{ inputs.qualification_run }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           [[ "$APPROVED_REVISION" =~ ^[0-9a-f]{40}$ ]]
           [[ "$RELEASE_VERSION" == "1.0.0" ]]
+          [[ "$QUALIFICATION_RUN" =~ ^[0-9]+$ ]]
+          tag="refs/tags/v$RELEASE_VERSION"
+          test "$(git cat-file -t "$tag")" = tag
+          test "$(git rev-parse "$tag^{commit}")" = "$APPROVED_REVISION"
           test "$(git cat-file -t "$APPROVED_REVISION")" = commit
           git merge-base --is-ancestor "$APPROVED_REVISION" HEAD
           git checkout --detach "$APPROVED_REVISION"
-      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$QUALIFICATION_RUN" > "$RUNNER_TEMP/qualification.json"
+          workflow=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml" --jq .id)
+          jq -e --arg sha "$APPROVED_REVISION" --arg repo "$GITHUB_REPOSITORY" --argjson workflow "$workflow" \
+            '.head_sha == $sha and .event == "push" and .head_branch == "main" and
+             .status == "completed" and .conclusion == "success" and .workflow_id == $workflow and
+             .head_repository.full_name == $repo' "$RUNNER_TEMP/qualification.json"
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: '3.12'
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: '24.22.3'
       - name: Validate and package the approved source
         env:
           RELEASE_VERSION: ${{ inputs.release_version }}
+          APPROVED_REVISION: ${{ inputs.approved_revision }}
         run: |
           python -m pip install -r requirements.txt
           python -m pip check
@@ -59,10 +76,25 @@ jobs:
           python -m pytest -q
           npm test
           npm run test:integration
-          python scripts/package_candidate.py --production --version "$RELEASE_VERSION" --output dist/candidate
+          python scripts/package_candidate.py --official --version "$RELEASE_VERSION" \
+            --approved-revision "$APPROVED_REVISION" --qualification "$RUNNER_TEMP/qualification.json" \
+            --output dist/candidate
+          (cd dist/candidate && sha256sum -c energyatlas-v1.0.0-demo.zip.sha256)
           npx --no-install playwright install --with-deps chromium
           npm run test:browser
-      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: release-integrity
+          path: dist/candidate/web/SHA256SUMS.txt
+          if-no-files-found: error
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: official-portable-package
+          path: |
+            dist/candidate/energyatlas-v1.0.0-demo.zip
+            dist/candidate/energyatlas-v1.0.0-demo.zip.sha256
+          if-no-files-found: error
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: dist/candidate/web
 
@@ -78,26 +110,28 @@ jobs:
     steps:
       - name: Deploy the qualified Pages artifact
         id: pages
-        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
-      - name: Verify the public HTTPS revision and representative assets
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  verify:
+    needs: deploy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ inputs.approved_revision }}
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: release-integrity
+          path: trusted
+      - name: Verify every allowlisted public file against the same-run build manifest
         env:
           APPROVED_REVISION: ${{ inputs.approved_revision }}
           RELEASE_VERSION: ${{ inputs.release_version }}
-          SITE: https://daf-th.github.io/energy-atlas/
         run: |
-          for attempt in {1..12}; do
-            if curl -fsS --max-time 15 "${SITE}release.json?revision=$APPROVED_REVISION" |
-              jq -e --arg rev "$APPROVED_REVISION" --arg version "$RELEASE_VERSION" \
-                '.revision == $rev and .version == $version' >/dev/null; then
-              curl -fsS --max-time 15 "${SITE}index.html" -o index.html
-              grep -q 'EnergyAtlas' index.html
-              curl -fsS --max-time 15 "${SITE}generated/energy_analytics.json" |
-                jq -e '.metadata.synthetic == true and (.records | length) == 8' >/dev/null
-              curl -fsS --max-time 15 "${SITE}generated/pilot_geography.geojson" |
-                jq -e '(.features | length) == 4' >/dev/null
-              exit 0
-            fi
-            sleep 10
-          done
-          echo "The expected qualified revision is not yet publicly reachable."
-          exit 1
+          python3 scripts/verify_publication.py --manifest trusted/SHA256SUMS.txt \
+            --revision "$APPROVED_REVISION" --version "$RELEASE_VERSION"

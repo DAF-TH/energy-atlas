@@ -72,3 +72,7 @@ The Python suite passed 40 tests and the Node suite passed 14 tests. Chromium pa
 ## Stage 06-A/B — Quality and delivery
 
 Branched from the merged Stage 05 baseline. Preserved the exact Census extract, added deterministic preparation and packaging, hardened scenario scope and operand checks, and added local, browser and hosted quality gates. The candidate excludes generated data from source control. No production deployment or official release was executed. See [Quality & Delivery](quality-delivery.md).
+
+## Stage 06-C — Final integrity and proprietary governance
+
+Refined the protected Stage 06 draft with separate official packaging, clean-source and revision guards, a same-run trusted publication manifest, and exact merged-main qualification requirements. Recorded the proprietary evaluation policy and explicit pending rights-holder confirmation. No real release tag, official archive, Pages deployment, or GitHub Release was published. [Quality & Delivery](quality-delivery.md) · [IP governance](intellectual-property.md)

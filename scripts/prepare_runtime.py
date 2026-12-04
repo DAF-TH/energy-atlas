@@ -8,9 +8,14 @@ from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
 
-from generate_synthetic_data import generate
-from prepare_geography import prepare
-from process_analytics import process
+if __package__:
+    from .generate_synthetic_data import generate
+    from .prepare_geography import prepare
+    from .process_analytics import process
+else:
+    from generate_synthetic_data import generate
+    from prepare_geography import prepare
+    from process_analytics import process
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "sources/census/princeton-zcta-2020.geojson"

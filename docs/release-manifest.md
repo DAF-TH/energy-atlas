@@ -11,4 +11,6 @@ Target: **v1.0.0 — Princeton Edition**. All artifacts at this checkpoint are c
 | RM-05 | Read-only CI and controlled Pages workflows | Implemented. [Qualification](quality-assurance.md) · [Deployment](deployment.md) | Hosted CI and manually authorized Pages dispatch | 06-B/C/D |
 | RM-06 | Product documentation and actual screenshots | [README](../README.md), [guide](user-guide.md), and `docs/images/` | Product Owner review | 06-B/C |
 | RM-07 | Independent functional, accessibility, browser and packaging qualification | Local evidence in [qualification](quality-assurance.md). Independent final report pending. | Reviewer acceptance and licensing decision | 06-C |
-| RM-08 | Official GitHub Release and approved v1.0.0 tag and ZIP | Pending | Accepted merge, approved original licensing, verified Pages smoke and publication authorization | 06-D |
+| RM-08 | Official GitHub Release and approved v1.0.0 tag and ZIP | Pending | Accepted merge, confirmed legal rights holder and approved proprietary notice, verified Pages smoke and publication authorization | 06-D |
+
+Stage 06-C adds explicit official packaging and a trusted same-run verification manifest. The official ZIP path was tested using disposable fixture repositories. RM-02 and RM-08 remain pending merged-revision qualification, verified rights-holder attribution, and explicit owner authorization. [Deployment governance](deployment.md) · [IP governance](intellectual-property.md)

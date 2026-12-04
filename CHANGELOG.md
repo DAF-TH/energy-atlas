@@ -7,3 +7,6 @@
 - Enforce ZIP and district financial consistency, distinguish incomplete rate coverage, and announce settled scenario results.
 - Qualify packaged assets, browser interactions and targeted accessibility with automated gates.
 - Prepare controlled Pages deployment and portable demo packaging for separately authorized release.
+
+- Separate candidate and official packaging, bind release authorization to the tagged qualified revision, and verify public files against trusted build evidence.
+- Record the proprietary public-evaluation policy and pending legal rights-holder confirmation.

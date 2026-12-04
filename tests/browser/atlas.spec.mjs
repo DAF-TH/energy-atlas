@@ -33,6 +33,12 @@ test("subpath atlas synchronizes baseline, map controls, and exact scenario refe
   await expect(page.locator("#totals")).toContainText("1,000");
   await expect(page.getByRole("link", { name: /U.S. Census Bureau · 2020 ZCTAs/ })).toBeVisible();
   await expect(page.getByRole("link", { name: "OpenStreetMap contributors" })).toBeVisible();
+  const rights = page.getByRole("link", { name: /Proprietary proof of concept/ });
+  await expect(rights).toHaveAttribute("href", "RIGHTS_NOTICE.txt");
+  const notice = await page.request.get(new URL("RIGHTS_NOTICE.txt", page.url()).href);
+  expect(notice.ok()).toBe(true);
+  expect(await notice.text()).toContain("evaluation purposes");
+
   await page.locator('path[data-postal="08542"]').click({ position: { x: 15, y: 12 } });
   await expect(zip(page)).toHaveValue("08542");
   await page.locator("#comparison button").filter({ hasText: "08542" }).click();

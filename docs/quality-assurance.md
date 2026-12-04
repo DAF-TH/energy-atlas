@@ -21,7 +21,7 @@ Local `npm ci` and `pip check` passed. The npm registry audit reported zero know
 
 The explicit package allowlist contains the app shell, vendored Leaflet and license, three approved runtime files, notices, release metadata, and checksums. The runtime excludes the original Census snapshot, customer Delta records, and development tooling. The engineering repo includes the identified U.S. Census Bureau federal source extract with attribution and provenance. The TIGERweb layer identifies the Bureau as the source, and U.S. federal government works are generally outside U.S. copyright under 17 USC §105. [Census layer](https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/PUMA_TAD_TAZ_UGA_ZCTA/MapServer/1?f=pjson) · [17 USC §105](https://www.law.cornell.edu/uscode/text/17/105)
 
-No original project license is present. Recommend MIT if the owner wants simple permissive reuse and a notice requirement. Apache-2.0 adds an explicit patent grant and fuller notice terms. Retaining exclusive rights leaves reuse subject to separate permission. The Product Owner must decide and approve licensing before official release. Existing third-party licenses remain intact. [Third-party notices](../THIRD_PARTY_NOTICES.md)
+The Product Owner selected All Rights Reserved for original material. Official packaging is blocked until the legal rights holder is confirmed and the rights notice finalized. Third-party licenses remain intact. Windows and screen-reader checks are documented for [manual qualification](manual-qualification.md). [IP governance](intellectual-property.md)
 
 ## Stage 06-A/B local results
 
@@ -30,3 +30,7 @@ No original project license is present. Recommend MIT if the owner wants simple 
 - Two clean source materializations reproduced the three approved data files byte for byte. A repeated package build with the same revision and toolchain produced the same ZIP bytes. Extracted file checksums passed.
 - Runtime payload before compression and external tiles: 269,304 bytes. Application HTML, styles and modules contribute 48,282 bytes, Leaflet JS and CSS 162,358, geographic data and provenance 55,562, and analytics 3,102. The 1,952-byte increase from Stage 05 covers validation, scoped calculation, and accessibility changes.
 - Actionlint 1.7.7 passed for both workflows. Hosted CI status is tracked on the protective draft PR. The deployment workflow was not run.
+
+## Stage 06-C regression
+
+Local qualification passed 67 Python tests, 11 independent Node unit tests, four approved-pilot integration tests, and ten Chromium checks against the extracted candidate under `/energy-atlas/`. The opt-in live tile smoke was skipped for this deterministic run. Tests exercised the official mode using disposable fixtures. The actual repository received no official release tag. The browser verified that the rights link serves the evaluation notice, and the three approved data hashes matched exactly.
