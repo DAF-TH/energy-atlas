@@ -1,0 +1,7 @@
+# Stage 01: local Delta Lake writes, Arrow data types, and tests
+deltalake==1.7.0
+pyarrow==26.0.1
+pytest==9.2.0
+
+# Stage 02: local SQL validation and aggregation
+duckdb==2.0.1
