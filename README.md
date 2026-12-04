@@ -2,7 +2,7 @@
 
 EnergyAtlas is a static, map-centered application for exploring regional energy consumption, billing, and hypothetical savings using real geography and synthetic customer data. It is a practical project for the Codex Solutions Practitioner learning journey.
 
-**Status:** Stage 04 Architectural Map Prototype is ready for visual review. The pilot is localized to New Jersey, United States, using USD and the en-US locale.
+**Status:** Stage 05 Geographic Efficiency Intelligence is ready for engineering and Product Owner review. The pilot is localized to New Jersey, United States, using USD and the en-US locale.
 
 Python writes local Delta Lake data. DuckDB validates and aggregates it for JSON export. Geographic boundaries are delivered as GeoJSON. HTML, CSS, vanilla JavaScript, and Leaflet will provide the map and analytics, served over lightweight HTTP without a persistent application backend.
 
@@ -38,10 +38,12 @@ The processor validates the Delta snapshot and exports the aggregates to `web/ge
 The prototype needs the three generated assets under `web/generated/`. Keep existing valid assets. If any are missing, follow the checksum-gated [geographic preparation and analytics commands](docs/geographic-design.md#reproduce-acquisition-and-preparation).
 
 ```sh
-python -m http.server 3000 --bind 0.0.0.0 --directory web
+python -m http.server 3000 --bind 127.0.0.1 --directory web
 ```
 
-Open `http://localhost:3000/` when running on your own machine. Serve only `web/`, which keeps Delta and raw geography outside the document root. See the [visual design specification](docs/visual-design.md) for behavior, limitations, and validation. Run `node --test tests/atlas-data.test.mjs` after asset preparation.
+Open `http://127.0.0.1:3000/` when running on your own machine. Serve only `web/`, which keeps Delta and raw geography outside the document root. See the [visual design specification](docs/visual-design.md) for behavior, limitations, and validation. Run `node --test tests/*.test.mjs` after asset preparation.
+
+Use the loopback bind for ordinary local viewing. A Cloud preview that requires inbound access may use `--bind 0.0.0.0` through its authorized port. The [decision support specification](docs/decision-support.md) describes the 0–30% slider and financial availability rules.
 
 ## Roadmap
 

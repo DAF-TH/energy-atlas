@@ -29,3 +29,7 @@ The approved Princeton hybrid map combines local Census ZCTA and analytical asse
 - Use local processing and static HTTP. The MVP requires no persistent backend, database service, heavy frontend framework, or cloud infrastructure.
 
 The [Stage 04 visual specification](visual-design.md) documents the static Leaflet shell, local asset validation, exact KPI aggregation, interaction state, and optional tile layer.
+
+## Stage 05 extension
+
+The same browser state now includes one reduction percentage. The pure scenario engine derives exact products from the already validated export and feeds the notes panel and both scenario map metrics. The Stage 04 baseline map and chart stay independent of slider movement. See the [decision support specification](decision-support.md).
