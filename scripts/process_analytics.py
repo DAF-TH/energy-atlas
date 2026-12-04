@@ -135,7 +135,7 @@ def process(source, config_path, output):
     temporary = None
     try:
         with tempfile.NamedTemporaryFile(
-            mode="w", encoding="utf-8", dir=output.parent, delete=False
+            mode="w", encoding="utf-8", newline="\n", dir=output.parent, delete=False
         ) as stream:
             temporary = Path(stream.name)
             json.dump(payload, stream, indent=2, default=str, allow_nan=False)

@@ -92,3 +92,5 @@ Stage 02 verifies the data and operands for all 13 calculations. Stage 05 displa
 
 - **v1.1, Stage 05.** R01 renamed FC-007 to Energy-Weighted Avoidable Rate without changing A ÷ R. R02 clarified zero-reduction precedence. R03 preserved independent energy outputs. R04 added the billing safeguard. R05 extended exact arithmetic through products and ratios. R06 applied coverage and billing checks at the selected and postal scopes.
 - **v1.0, Stage 02.** Established the calculation catalog, worked examples, and regional reference values.
+
+Stage 06 verification derives postal operands from the same analytical records, selected segment and scope. A displayed coverage value rounded to 100.00% still carries an incomplete-coverage disclosure if exact unrated kWh is positive. These checks preserve FCS v1.1 precedence and formulas.

@@ -1,60 +1,33 @@
-# EnergyAtlas
+# EnergyAtlas — Geographic Efficiency Intelligence
 
-EnergyAtlas is a static, map-centered application for exploring regional energy consumption, billing, and hypothetical savings using real geography and synthetic customer data. It is a practical project for the Codex Solutions Practitioner learning journey.
+**Real geography. Synthetic data. Transparent calculations.**
 
-**Status:** Stage 05 Geographic Efficiency Intelligence is ready for engineering and Product Owner review. The pilot is localized to New Jersey, United States, using USD and the en-US locale.
+EnergyAtlas maps monthly energy use and billing across four Princeton, New Jersey postal areas. Explore Greater Princeton (08540), Central Princeton (08542), Princeton Junction (08550), and Pennington (08534) using 1,000 synthetic customer records aggregated into browser-ready data. The underlying Census ZCTAs approximate postal delivery areas.
 
-Python writes local Delta Lake data. DuckDB validates and aggregates it for JSON export. Geographic boundaries are delivered as GeoJSON. HTML, CSS, vanilla JavaScript, and Leaflet will provide the map and analytics, served over lightweight HTTP without a persistent application backend.
+![EnergyAtlas desktop baseline with Princeton district map and billing field notes](docs/images/desktop-baseline.jpg)
 
-Stage 03 verified the four Princeton District Census ZCTAs and migrated the analytical keys. See the [geographic design](docs/geographic-design.md) for acquisition, preparation, and live basemap limitations.
+- Filter by ZIP and customer segment, then switch among consumption, billing, billed customers, energy savings, and financial savings.
+- Explore a hypothetical 0–30% efficiency scenario with exact financial arithmetic and visible rate-coverage limits.
+- Keep the map and analytics usable when external OpenStreetMap tiles are unavailable.
 
-## Local setup
+[Desktop financial scenario at 30%](docs/images/desktop-financial-30.jpg) · [Mobile scenario](docs/images/mobile-scenario.jpg) · [User guide](docs/user-guide.md)
 
-Use Git and Python 3.12. From the repository root, create an isolated environment and verify the development dependencies:
+## Quick start
+
+Use Python 3.12 and Node 24.22.3 for development. From an activated virtual environment:
 
 ```sh
-python3.12 -m venv .venv
-. .venv/bin/activate
 python -m pip install -r requirements.txt
-python -m pip check
-```
-
-## Generate the synthetic billing table
-
-```sh
-if [ ! -e data/energy_billing ]; then
-  python scripts/generate_synthetic_data.py
-fi
-python scripts/process_analytics.py
-python -m pytest -q
-```
-
-The generator creates a new local Delta Lake table under `data/energy_billing/`. See the [synthetic data guide](docs/synthetic-data.md) for configuration, safe regeneration, schema, and dataset quality.
-
-The processor validates the Delta snapshot and exports the aggregates to `web/generated/energy_analytics.json`. See the [analytical data contract](docs/analytical-data-contract.md) for the JSON format and the [functional calculation specification](docs/functional-calculations.md) for business formulas and acceptance checks.
-
-## Run the atlas
-
-The prototype needs the three generated assets under `web/generated/`. Keep existing valid assets. If any are missing, follow the checksum-gated [geographic preparation and analytics commands](docs/geographic-design.md#reproduce-acquisition-and-preparation).
-
-```sh
+python scripts/prepare_runtime.py
 python -m http.server 3000 --bind 127.0.0.1 --directory web
 ```
 
-Open `http://127.0.0.1:3000/` when running on your own machine. Serve only `web/`, which keeps Delta and raw geography outside the document root. See the [visual design specification](docs/visual-design.md) for behavior, limitations, and validation. Run `node --test tests/*.test.mjs` after asset preparation.
+Open `http://127.0.0.1:3000/`. The portable candidate ZIP has prepared data and needs only a static HTTP server. See [setup and PowerShell instructions](docs/setup.md).
 
-Use the loopback bind for ordinary local viewing. A Cloud preview that requires inbound access may use `--bind 0.0.0.0` through its authorized port. The [decision support specification](docs/decision-support.md) describes the 0–30% slider and financial availability rules.
+## Engineering and release status
 
-## Roadmap
+A checksum-pinned Census extract supplies Leaflet geometry. Python prepares and validates the local synthetic Delta table, DuckDB produces approved aggregates, and browser modules model scenarios from those aggregates. The static release contains only allowlisted runtime files.
 
-| Stage | Scope |
-| --- | --- |
-| 00 | Repository foundation, architecture, and validation strategy |
-| 01 | Reproducible synthetic Delta Lake billing data and validation |
-| 02 | DuckDB processing, JSON export, and business calculation tests |
-| 03 | Pilot territory selection and geographic data preparation |
-| 04 | Map-first interface, filters, KPIs, and charts |
-| 05 | Energy and financial savings simulation |
-| 06 | Functional, analytical, geographic, accessibility, and performance checks |
+Stage 06-A/B qualifies a **v1.0.0 Princeton Edition release candidate**. It includes automated quality gates and a manual GitHub Pages workflow. Public deployment and the official release await separate approval. Original software follows the proprietary evaluation policy. The Product Owner confirmed attribution to Daniel Alberto Falcon dos Santos, to the extent applicable rights are held. [IP governance](docs/intellectual-property.md) [Quality and delivery](docs/quality-delivery.md) · [Release manifest](docs/release-manifest.md) · [Deployment](docs/deployment.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
-The [approved project brief](docs/project-brief.md), the [A01 localization amendment](docs/project-brief-amendment-a01.md), and [engineering instructions](AGENTS.md) govern implementation. See the [architecture](docs/architecture.md), [MVP acceptance criteria](docs/acceptance-criteria.md), and [development log](docs/development-log.md) for design boundaries and stage outcomes.
+[Product brief](docs/project-brief.md) · [Architecture](docs/architecture.md) · [Analytical contract](docs/analytical-data-contract.md) · [FCS v1.1](docs/functional-calculations.md) · [Geography](docs/geographic-design.md) · [Visual design](docs/visual-design.md) · [Decision support](docs/decision-support.md)

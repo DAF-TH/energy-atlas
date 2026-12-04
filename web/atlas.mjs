@@ -18,6 +18,7 @@ const financialReasons = {
   "inconsistent-postal": "Projected savings exceed baseline billing in a selected postal area.",
 };
 let state = { ...INITIAL };
+let scenarioAnnouncement;
 let data;
 let map;
 let boundaries;
@@ -261,13 +262,14 @@ function renderScenario(totals) {
   const note = byId("scenario-note");
   const results = byId("scenario-results");
   results.replaceChildren();
+  clearTimeout(scenarioAnnouncement);
+  const announcement = byId("scenario-announcement");
   if (!totals.observed) {
     note.textContent = "No observed customers in this selection.";
+    announcement.textContent = note.textContent;
     return;
   }
-  const areas = state.postal === "all" ?
-    POSTALS.map(postal => summarize(data.records, postal, state.segment)) : [];
-  const result = calculateScenario(totals, state.reductionPercent, areas);
+  const result = calculateScenario(data.records, state.postal, state.segment, state.reductionPercent);
   const money = value => value === null ? "Unavailable" : formatMetric(value, "financialSavings");
   const entries = [
     ["Potential energy savings", `${formatScenarioMWh(result.energySavings)} MWh`],
@@ -286,14 +288,14 @@ function renderScenario(totals) {
   results.append(list);
   const messages = [];
   if (result.financialStatus !== "complete") messages.push(financialReasons[result.financialStatus]);
-  else if (state.reductionPercent === 0 && totals.unratedEnergy > 0n) {
-    messages.push("A positive reduction requires known rates for all consumption.");
-  }
+  if (totals.unratedEnergy > 0n) messages.push("Energy-rate coverage is incomplete.");
   if (result.coverage === null) messages.push("Rate coverage requires positive consumption.");
   if (totals.billing === 0n && result.financialStatus === "complete") {
     messages.push("Effective billing reduction requires a positive baseline bill.");
   }
   note.textContent = messages.join(" ");
+  const summary = `${state.reductionPercent}% reduction. Energy savings ${formatScenarioMWh(result.energySavings)} MWh. Financial savings ${money(result.financialSavings)}. ${note.textContent}`;
+  scenarioAnnouncement = setTimeout(() => { announcement.textContent = summary.trim(); }, 350);
 }
 
 function areaValue(area) {
@@ -422,7 +424,7 @@ async function boot() {
     byId("comparison").append(row);
   }
   byId("map-source").append(
-    link("U.S. Census Bureau · 2020 ZCTAs", data.provenance.source),
+    link(`${data.provenance.publisher} · ${data.provenance.vintage.slice(0, 4)} ZCTAs`, data.provenance.source),
     document.createTextNode(" · © "), link("OpenStreetMap contributors", "https://www.openstreetmap.org/copyright"),
   );
   byId("notes-source").textContent =

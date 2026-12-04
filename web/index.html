@@ -73,12 +73,13 @@
           </div>
           <div class="scenario-control">
             <label for="reduction">Consumption reduction</label>
-            <output id="reduction-value" for="reduction">0%</output>
+            <span id="reduction-value" class="reduction-value" aria-hidden="true">0%</span>
             <input id="reduction" type="range" min="0" max="30" step="1" value="0">
             <div class="range-endpoints" aria-hidden="true"><span>0%</span><span>30%</span></div>
           </div>
           <div id="scenario-results"></div>
-          <p id="scenario-note" class="detail" role="status"></p>
+          <p id="scenario-note" class="detail"></p>
+          <p id="scenario-announcement" class="visually-hidden" role="status" aria-atomic="true"></p>
           <p class="detail">Hypothetical monthly scenario. Fixed charges, rates, and customer behavior remain unchanged. Synthetic energy data.</p>
         </section>
         <section class="section" aria-labelledby="comparison-heading">
@@ -90,7 +91,10 @@
           <h3 id="composition-heading">Customer composition</h3>
           <div id="composition"></div>
         </section>
-        <footer class="notes-source" id="notes-source"></footer>
+        <footer class="notes-source">
+          <p id="notes-source"></p>
+          <p><a href="RIGHTS_NOTICE.txt">Proprietary proof of concept · Evaluation use · Synthetic data</a></p>
+        </footer>
       </div>
     </aside>
   </main>

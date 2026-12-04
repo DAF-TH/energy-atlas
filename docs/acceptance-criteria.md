@@ -27,3 +27,5 @@ The [Stage 04 visual acceptance checks](visual-design.md#acceptance-and-traceabi
 ## Stage 05 decision support checks
 
 FR-07 and FR-09 use [FCS v1.1](functional-calculations.md) and the [decision support specification](decision-support.md). Verify the interactive range, state persistence, fixed 30% map scale, regional and ZIP reconciliation, zero-reduction precedence, independent energy results, and explicit financial diagnostics. An empty segment retains the no-observations state.
+
+Stage 06 qualifies the approved behavior through unit, pilot integration, browser, and package checks. See [qualification](quality-assurance.md) for evidence and remaining manual review.

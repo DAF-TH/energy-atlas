@@ -1,0 +1,15 @@
+EnergyAtlas — Proprietary Proof of Concept
+
+Rights-holder status: Confirmed.
+
+Copyright © 2026 Daniel Alberto Falcon dos Santos. All rights reserved.
+
+To the extent copyright is held in the original EnergyAtlas software and accompanying original materials, all rights are reserved.
+
+Public access to the demonstration is provided for informational, presentation, and evaluation purposes. Permission is granted to access and operate the public demonstration and to download and run the officially distributed demonstration package for evaluation purposes. The same evaluation permission applies to a release candidate supplied by an authorized distributor for review.
+
+Except as expressly permitted for evaluation, by applicable law, or by applicable platform and third-party terms, no general permission to reproduce, modify, redistribute, sublicense, or commercially exploit the original EnergyAtlas software is granted.
+
+Commercial licensing and client-specific implementations require separate authorization.
+
+Third-party software, public geographic data, and externally provided map services remain subject to their respective licenses, attribution requirements, and terms. Existing platform rights and mandatory legal rights remain unaffected.

@@ -33,3 +33,5 @@ The [Stage 04 visual specification](visual-design.md) documents the static Leafl
 ## Stage 05 extension
 
 The same browser state now includes one reduction percentage. The pure scenario engine derives exact products from the already validated export and feeds the notes panel and both scenario map metrics. The Stage 04 baseline map and chart stay independent of slider movement. See the [decision support specification](decision-support.md).
+
+Stage 06 binds scenario calculations to selected records and reconciled postal totals. The checksum-gated offline pipeline, runtime allowlist and Pages controls are documented in [Quality & Delivery](quality-delivery.md).

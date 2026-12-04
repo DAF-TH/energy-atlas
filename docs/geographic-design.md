@@ -26,6 +26,8 @@ Adjacency matrix in meters of shared original boundary, measured after projectio
 
 ## Reproduce acquisition and preparation
 
+Ordinary setup uses the preserved snapshot under `sources/census/` and the [unified preparation command](setup.md). The historical acquisition procedure below records the exact upstream query.
+
 Retrieved December 4, 2026 UTC (December 3 in the project user's time zone). The six-feature response was 230,645 bytes with SHA-256 `2d84fc9e4e21055714a76700e9b260b455d22fcb8f7e6929c4f8a4a66c161a51`. The query returns only ZIP keys and geometry. It avoids the nationwide download and leaves simplification to the local shared-boundary workflow.
 
 From the repository root, use the Python 3.12 virtual environment and dependencies in the [README](../README.md). In Bash, run:
@@ -46,6 +48,7 @@ mv data/stage03/candidates.download.geojson data/stage03/candidates.geojson
 
 python scripts/prepare_geography.py \
   --source data/stage03/candidates.geojson \
+  --sha256 2d84fc9e4e21055714a76700e9b260b455d22fcb8f7e6929c4f8a4a66c161a51 \
   --labels config/princeton-zcta-labels.json --zip-field ZCTA5 \
   --source-url "$(cat data/stage03/source-url.txt)" --vintage 2020-01-01 \
   > data/stage03/metrics.json

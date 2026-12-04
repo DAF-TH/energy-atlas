@@ -110,13 +110,13 @@ export function validateAssets(geography, provenance, analytics) {
     ));
     const customers = count(row.customer_count);
     const missing = count(row.missing_rate_customer_count);
-    requireValue(customers > 0n && missing <= customers &&
-      values.rated_consumption_kwh + values.unrated_consumption_kwh === values.consumption_kwh,
-    "Inconsistent analytical counts or rate coverage.");
-    return { postal: row.postal_code, segment: row.customer_segment, customers,
+    const operands = { postal: row.postal_code, segment: row.customer_segment, customers,
       energy: values.consumption_kwh, billing: values.bill_amount,
       avoidableCost: values.known_avoidable_cost, ratedEnergy: values.rated_consumption_kwh,
       unratedEnergy: values.unrated_consumption_kwh, missingRateCustomers: missing };
+    validateOperands(operands);
+    requireValue(customers > 0n, "Observed analytical records must have customers.");
+    return operands;
   });
   requireValue(observed.size === postalKeys.size, "Analytical and geographic postal keys do not match.");
   return { geography, provenance, meta, records };
@@ -171,14 +171,40 @@ function roundHalfUp(numerator, denominator) {
   return (2n * numerator + denominator) / (2n * denominator);
 }
 
-export function calculateScenario(totals, reductionPercent, postalTotals = []) {
+const OPERANDS = ["energy", "billing", "customers", "avoidableCost",
+  "ratedEnergy", "unratedEnergy", "missingRateCustomers"];
+
+function validateOperands(totals) {
+  requireValue(OPERANDS.every(key => typeof totals[key] === "bigint" && totals[key] >= 0n) &&
+    totals.ratedEnergy + totals.unratedEnergy === totals.energy &&
+    totals.missingRateCustomers <= totals.customers &&
+    (totals.ratedEnergy > 0n || totals.avoidableCost === 0n) &&
+    (totals.unratedEnergy === 0n || totals.missingRateCustomers > 0n) &&
+    (totals.ratedEnergy === 0n || totals.missingRateCustomers < totals.customers) &&
+    (totals.customers > 0n || OPERANDS.every(key => totals[key] === 0n)),
+  "Invalid scenario operands.");
+}
+
+export function calculateScenario(records, postal, segment, reductionPercent) {
+  requireValue(Array.isArray(records) && (postal === "all" || POSTALS.includes(postal)) &&
+    (segment === "all" || SEGMENTS.includes(segment)), "Invalid scenario scope.");
   requireValue(Number.isInteger(reductionPercent) && reductionPercent >= 0 && reductionPercent <= 100,
     "Expected whole percentage points from 0 to 100.");
-  const { energy, billing, customers, avoidableCost, ratedEnergy, unratedEnergy, missingRateCustomers } = totals;
-  requireValue([energy, billing, customers, avoidableCost, ratedEnergy, unratedEnergy, missingRateCustomers]
-    .every(value => typeof value === "bigint" && value >= 0n) &&
-    ratedEnergy + unratedEnergy === energy && missingRateCustomers <= customers,
-  "Invalid scenario operands.");
+  const selected = records.filter(row => (postal === "all" || row.postal === postal) &&
+    (segment === "all" || row.segment === segment));
+  for (const row of selected) {
+    requireValue(POSTALS.includes(row.postal) && SEGMENTS.includes(row.segment), "Invalid scenario record scope.");
+    validateOperands(row);
+  }
+  const totals = summarize(selected, "all", "all");
+  const postalTotals = postal === "all" ? POSTALS.map(code => summarize(selected, code, "all")) : [totals];
+  requireValue(OPERANDS.every(key => postalTotals.reduce((sum, area) => sum + area[key], 0n) === totals[key]),
+    "District operands do not reconcile with the selected postal totals.");
+  return projectScenario(totals, postalTotals, reductionPercent);
+}
+
+function projectScenario(totals, postalTotals, reductionPercent) {
+  const { energy, billing, avoidableCost, ratedEnergy, unratedEnergy } = totals;
   const percent = BigInt(reductionPercent);
   // Scenario quantities use kWh at scale 4 and USD at scale 8.
   const energySavings = energy * percent;
@@ -206,7 +232,7 @@ export function calculateScenario(totals, reductionPercent, postalTotals = []) {
 export function savingsScale(records, segment, metric, reductionPercent) {
   const areas = POSTALS.map(postal => ({ postal, ...summarize(records, postal, segment) }));
   const reference = areas.filter(area => area.observed)
-    .map(area => calculateScenario(area, MAX_INTERACTIVE_REDUCTION)[metric])
+    .map(area => calculateScenario(records, area.postal, segment, MAX_INTERACTIVE_REDUCTION)[metric])
     .filter(value => value !== null);
   const maximum = reference.reduce((max, value) => value > max ? value : max, 0n);
   const classes = !reference.length ? [] : maximum === 0n ?
@@ -214,7 +240,7 @@ export function savingsScale(records, segment, metric, reductionPercent) {
     SAVINGS_COLORS.map((color, i) => ({ low: maximum * BigInt(i), high: maximum * BigInt(i + 1), color }));
 
   for (const area of areas) {
-    const result = area.observed ? calculateScenario(area, reductionPercent) : null;
+    const result = area.observed ? calculateScenario(records, area.postal, segment, reductionPercent) : null;
     area[metric] = result?.[metric] ?? null;
     const value = area[metric];
     area.status = !area.observed ? "empty" : value === null ? result.financialStatus :

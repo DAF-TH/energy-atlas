@@ -14,3 +14,9 @@ htmlcov/
 /data/*
 !/data/.gitkeep
 /web/generated/
+
+# Stage 06 qualification outputs
+/node_modules/
+/playwright-report/
+/test-results/
+/dist/
