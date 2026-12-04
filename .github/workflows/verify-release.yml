@@ -1,0 +1,33 @@
+name: Verify existing v1.0.0 release (REL-R01)
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Validate original deployment evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/47267971441" |
+            jq -e '.head_sha == "6e594d63ef8dfb65c577890f27e9f4100c5aaa1a" and .event == "workflow_dispatch" and .workflow_id == 440464696'
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15808524954" |
+            jq -e '.name == "release-integrity" and .expired == false and .workflow_run.id == 47267971441 and .digest == "sha256:248757e2177480ae345b02bdd7116d58c2ff7dbab397012f2f357c137cce6681"'
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15808524954/zip" > "$RUNNER_TEMP/release-integrity.zip"
+          echo "248757e2177480ae345b02bdd7116d58c2ff7dbab397012f2f357c137cce6681  $RUNNER_TEMP/release-integrity.zip" | sha256sum -c -
+          mkdir trusted
+          unzip -p "$RUNNER_TEMP/release-integrity.zip" SHA256SUMS.txt > trusted/SHA256SUMS.txt
+      - name: Verify original published runtime
+        run: |
+          python3 scripts/verify_publication.py --manifest trusted/SHA256SUMS.txt \
+            --revision 6e594d63ef8dfb65c577890f27e9f4100c5aaa1a --version 1.0.0
