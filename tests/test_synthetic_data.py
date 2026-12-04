@@ -13,10 +13,10 @@ from scripts.generate_synthetic_data import SEGMENTS, generate
 
 CONFIG = Path(__file__).resolve().parents[1] / "config/pilot.json"
 DISTRIBUTION = {
-    "PROVISIONAL-01": (230, 20),
-    "PROVISIONAL-02": (200, 50),
-    "PROVISIONAL-03": (245, 5),
-    "PROVISIONAL-04": (175, 75),
+    "08540": (230, 20),
+    "08542": (200, 50),
+    "08550": (245, 5),
+    "08534": (175, 75),
 }
 BILLING_PROFILES = {
     "RESIDENTIAL": (150, 2000, Decimal("0.2200"), Decimal("15.00")),
@@ -94,7 +94,8 @@ def test_regeneration_is_logically_identical(generated, tmp_path):
 
 def test_postal_codes_are_configurable_and_keep_leading_zeros(tmp_path):
     config = json.loads(CONFIG.read_text())
-    config["postal_areas"]["00123"] = config["postal_areas"].pop("PROVISIONAL-01")
+    config["postal_areas"]["00123"] = config["postal_areas"].pop("08540")
+    config["postal_generation_order"][0] = "00123"
     source = tmp_path / "pilot.json"
     source.write_text(json.dumps(config))
     output = tmp_path / "billing"
@@ -105,8 +106,8 @@ def test_postal_codes_are_configurable_and_keep_leading_zeros(tmp_path):
 @pytest.mark.parametrize(("section", "field", "value", "message"), [
     ("expected_customers", "RESIDENTIAL", 849, "reconcile"),
     ("expected_customers", "INDUSTRIAL", 1, "zero Industrial"),
-    ("postal_areas", "PROVISIONAL-01", {"UNKNOWN": 250}, "supported segment"),
-    ("postal_areas", "PROVISIONAL-01", {"RESIDENTIAL": -1}, "nonnegative integers"),
+    ("postal_areas", "08540", {"UNKNOWN": 250}, "supported segment"),
+    ("postal_areas", "08540", {"RESIDENTIAL": -1}, "nonnegative integers"),
     ("profiles.RESIDENTIAL", "median_kwh", "2100", "min_kwh < median_kwh"),
     ("profiles.COMMERCIAL", "avoidable_rate_per_kwh", "0.12345", "decimal scale"),
     ("profiles.COMMERCIAL", "log_sigma", 0, "log_sigma"),

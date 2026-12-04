@@ -120,7 +120,7 @@ def process(source, config_path, output):
         "locale": config["locale"],
         "billing_period": period.isoformat(),
         "synthetic": True,
-        "geographic_status": "provisional",
+        "geographic_status": config.get("geographic_status", "provisional"),
     }
     snapshot = read_snapshot(source)
     with duckdb.connect() as db:

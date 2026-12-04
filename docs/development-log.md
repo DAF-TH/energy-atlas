@@ -40,3 +40,13 @@ Verified the approved main baseline at `83d01f9` and reused the existing A01 USD
 The [analytical data contract](analytical-data-contract.md) defines eight default postal-and-segment aggregates with exact decimal strings and separate rated and unrated energy. The [functional calculation specification](functional-calculations.md) traces 13 calculations to the approved requirements and separates Stage 02 operand checks from later simulator verification.
 
 The regional export reconciled 1,000 customers, 911,978.09 kWh, and USD 200,424.63. The exact known avoidable cost was USD 182,424.352400, with full energy-rate coverage. All 33 tests passed. The generated JSON is local and Git-ignored. Stage 03 still requires ZIP and ZCTA feasibility and selection after review.
+
+## Stage 03 — Geographic Foundation, preliminary work
+
+Verified the merged Stage 02 baseline and recorded the approved Princeton District hybrid map brief. The Cloud proxy denied access to the Census and basemap policy hosts. Candidate selection, authoritative geometry, basemap approval, and final ZIP migration remain blocked.
+
+Added offline preparation and tests for geometry validity, connectivity, topology-preserving simplification, and safe output replacement. Fixture migration preserved all customer values apart from the intended test key change and reconciled the eight analytical groups. The pilot retains its provisional keys. See the [geographic design](geographic-design.md) for prerequisites, commands, and deferred checks.
+
+### Stage 03-R01 acquisition recovery
+
+The official documentation and TIGERweb requests succeeded on retry. Retained the original four candidates after verifying shared boundaries and New Jersey coverage. Generated four actual ZCTA features and migrated the active USD table while keeping a local backup. All 1,000 customer rows and eight aggregates were identical after applying the documented ZIP mapping. The measured local runtime data total was 58,664 bytes, and all 40 tests passed. OpenStreetMap Standard is the initial candidate based on current policy; its separate tile host was denied by the Cloud proxy. The preview uses verified local geometry. See the [geographic design](geographic-design.md) for the matrix, provenance, and remaining live tile checks.

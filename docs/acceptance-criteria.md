@@ -14,6 +14,8 @@ These checks apply when the corresponding features are implemented. The [approve
 
 The [functional calculation specification](functional-calculations.md) traces the FR-01–04 and FR-07 calculations to acceptance checks and Stage 02 test evidence. The [analytical data contract](analytical-data-contract.md) covers FR-08 export validation and the FR-09 metadata.
 
+The [geographic design](geographic-design.md#acceptance-and-requirements) tracks Stage 03 geographic acceptance and distinguishes fixture coverage from checks that require the verified territory.
+
 ## Validation strategy
 
 - Use Pytest to cover schema, reproducibility, invalid-input and boundary cases, source-to-KPI reconciliation, and scenario calculations including missing avoidable rates.

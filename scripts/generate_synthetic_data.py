@@ -106,6 +106,10 @@ def load_config(path):
             totals.update(area_counts)
         if totals != expected:
             raise ValueError("Postal area counts must reconcile with expected customers")
+        order = raw.get("postal_generation_order", sorted(areas))
+        if not isinstance(order, list) or len(order) != len(areas) or set(order) != set(areas):
+            raise ValueError("postal_generation_order must list each configured postal code once")
+        areas = {code: areas[code] for code in order}
         profiles = {segment: read_profile(raw["profiles"][segment]) for segment in GENERATED_SEGMENTS}
     except (KeyError, TypeError) as exc:
         raise ValueError(f"Missing or invalid configuration field: {exc}") from exc
@@ -123,7 +127,7 @@ def generate(config_path, output_path):
     seed, period, currency, areas, profiles = load_config(config_path)
     rng = random.Random(seed)
     records = []
-    for postal_code, counts in sorted(areas.items()):
+    for postal_code, counts in areas.items():
         for segment in GENERATED_SEGMENTS:
             profile = profiles[segment]
             # Clamp in log space before exponentiating, then round to hundredths.

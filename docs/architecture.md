@@ -2,6 +2,8 @@
 
 EnergyAtlas is a static web application backed by an offline data preparation workflow. The [approved project brief](project-brief.md) governs requirements and data contracts.
 
+The approved Princeton hybrid map combines local Census ZCTA and analytical assets with an optional external basemap. See the [geographic design](geographic-design.md) for the offline preparation contract and runtime fallback.
+
 ## Components and data flow
 
 | Location | Responsibility |
