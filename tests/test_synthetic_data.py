@@ -19,8 +19,8 @@ DISTRIBUTION = {
     "PROVISIONAL-04": (175, 75),
 }
 BILLING_PROFILES = {
-    "RESIDENTIAL": (80, 700, Decimal("0.8500"), Decimal("25.00")),
-    "COMMERCIAL": (250, 2500, Decimal("0.9500"), Decimal("60.00")),
+    "RESIDENTIAL": (150, 2000, Decimal("0.2200"), Decimal("15.00")),
+    "COMMERCIAL": (500, 6000, Decimal("0.1600"), Decimal("35.00")),
 }
 
 
@@ -71,7 +71,7 @@ def test_population_and_billing(generated):
     for row in rows:
         assert row["customer_id"].startswith("SYN-")
         assert row["billing_period"] == date(2026, 11, 1)
-        assert row["currency"] == "BRL"
+        assert row["currency"] == "USD"
         lower, upper, rate, fixed = BILLING_PROFILES[row["customer_segment"]]
         consumption = row["consumption_kwh"]
         assert lower <= consumption <= upper
@@ -107,11 +107,11 @@ def test_postal_codes_are_configurable_and_keep_leading_zeros(tmp_path):
     ("expected_customers", "INDUSTRIAL", 1, "zero Industrial"),
     ("postal_areas", "PROVISIONAL-01", {"UNKNOWN": 250}, "supported segment"),
     ("postal_areas", "PROVISIONAL-01", {"RESIDENTIAL": -1}, "nonnegative integers"),
-    ("profiles.RESIDENTIAL", "median_kwh", "900", "min_kwh < median_kwh"),
+    ("profiles.RESIDENTIAL", "median_kwh", "2100", "min_kwh < median_kwh"),
     ("profiles.COMMERCIAL", "avoidable_rate_per_kwh", "0.12345", "decimal scale"),
     ("profiles.COMMERCIAL", "log_sigma", 0, "log_sigma"),
     ("", "billing_period", "2026-11-20", "month start"),
-    ("", "currency", "brl", "currency"),
+    ("", "currency", "usd", "currency"),
     ("", "seed", True, "seed"),
 ])
 def test_rejects_invalid_configuration(tmp_path, section, field, value, message):

@@ -2,7 +2,7 @@
 
 EnergyAtlas is a static, map-centered application for exploring regional energy consumption, billing, and hypothetical savings using real geography and synthetic customer data. It is a practical project for the Codex Solutions Practitioner learning journey.
 
-**Status:** Stage 01 synthetic data foundation is complete and awaiting review.
+**Status:** Stage 01 synthetic data foundation and Amendment A01 are complete. The pilot is localized to New Jersey, United States, using USD and the en-US locale.
 
 Python writes local Delta Lake data. DuckDB validates and aggregates it for JSON export. Geographic boundaries are delivered as GeoJSON. HTML, CSS, vanilla JavaScript, and Leaflet will provide the map and analytics, served over lightweight HTTP without a persistent application backend.
 
@@ -38,4 +38,4 @@ The generator creates a new local Delta Lake table under `data/energy_billing/`.
 | 05 | Energy and financial savings simulation |
 | 06 | Functional, analytical, geographic, accessibility, and performance checks |
 
-The [approved project brief](docs/project-brief.md) and [engineering instructions](AGENTS.md) govern implementation. See the [architecture](docs/architecture.md), [MVP acceptance criteria](docs/acceptance-criteria.md), and [development log](docs/development-log.md) for design boundaries and stage outcomes.
+The [approved project brief](docs/project-brief.md), the [A01 localization amendment](docs/project-brief-amendment-a01.md), and [engineering instructions](AGENTS.md) govern implementation. See the [architecture](docs/architecture.md), [MVP acceptance criteria](docs/acceptance-criteria.md), and [development log](docs/development-log.md) for design boundaries and stage outcomes.

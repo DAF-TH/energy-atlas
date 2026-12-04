@@ -26,3 +26,9 @@ Gate 00 was approved. Created the configurable generator and the local `data/ene
 A clamped lognormal models differences in customer consumption with only Python's standard library. Decimal rounding uses the stored consumption as the billing input so the bill can be independently reconciled. Delta stores textual identifiers as strings. DataFusion can materialize them as Arrow string views, so schema validation checks the Delta contract directly and reproducibility compares logical row values.
 
 Stage 02 can use this validated table after review. Pilot geography and the browser aggregate contract remain open. See the [synthetic data guide](synthetic-data.md) for the full quality assessment and regeneration instructions.
+
+## Stage 01 Amendment A01 — US Market Localization
+
+The Product Owner selected New Jersey, United States, with USD and the en-US locale. The [A01 amendment](project-brief-amendment-a01.md) supersedes the earlier pending currency decision and the original BRL pilot assumptions. The four area labels remain provisional. Stage 03 will evaluate US Census ZCTA feasibility and select ZIP codes as five-character strings.
+
+Regenerated the Delta table from the updated synthetic parameters using seed 42. The prior BRL table was retained as a local ignored backup and no foreign exchange conversion was applied. Read-back verified 1,000 distinct customers, 911,978.09 kWh, and USD 200,424.63 billed. All 15 tests passed. See the [synthetic data guide](synthetic-data.md) for the current quality assessment.

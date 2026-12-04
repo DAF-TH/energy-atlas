@@ -1,7 +1,10 @@
 {
   "seed": 42,
   "billing_period": "2026-11-01",
-  "currency": "BRL",
+  "country": "US",
+  "state": "NJ",
+  "locale": "en-US",
+  "currency": "USD",
   "expected_customers": {
     "RESIDENTIAL": 850,
     "COMMERCIAL": 150,
@@ -15,20 +18,20 @@
   },
   "profiles": {
     "RESIDENTIAL": {
-      "min_kwh": "80.00",
-      "median_kwh": "220.00",
-      "max_kwh": "700.00",
+      "min_kwh": "150.00",
+      "median_kwh": "650.00",
+      "max_kwh": "2000.00",
       "log_sigma": 0.45,
-      "avoidable_rate_per_kwh": "0.8500",
-      "non_avoidable_charge": "25.00"
+      "avoidable_rate_per_kwh": "0.2200",
+      "non_avoidable_charge": "15.00"
     },
     "COMMERCIAL": {
-      "min_kwh": "250.00",
-      "median_kwh": "800.00",
-      "max_kwh": "2500.00",
+      "min_kwh": "500.00",
+      "median_kwh": "1800.00",
+      "max_kwh": "6000.00",
       "log_sigma": 0.55,
-      "avoidable_rate_per_kwh": "0.9500",
-      "non_avoidable_charge": "60.00"
+      "avoidable_rate_per_kwh": "0.1600",
+      "non_avoidable_charge": "35.00"
     }
   }
 }
