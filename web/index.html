@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>EnergyAtlas · Princeton District</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="atlas.css">
+  <script defer src="vendor/leaflet/leaflet.js"></script>
+  <script type="module" src="atlas.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#notes">Skip to analytical controls</a>
+  <header class="masthead">
+    <h1>EnergyAtlas</h1>
+    <p class="territory">Princeton District<span> · </span>New Jersey</p>
+    <p class="period"><span id="period">Loading billing period</span><span class="synthetic">Synthetic data</span></p>
+  </header>
+  <main class="atlas">
+    <section class="map-section" aria-label="Princeton District map">
+      <div class="map-toolbar">
+        <div class="metric-control">
+          <label for="metric">Map metric</label>
+          <select id="metric" disabled>
+            <option value="energy">Energy consumption</option>
+            <option value="billing">Billed amount</option>
+            <option value="customers">Billed customers</option>
+          </select>
+        </div>
+        <button id="fit" type="button" disabled>Fit district</button>
+      </div>
+      <div class="map-frame">
+        <div id="map" aria-label="Interactive map of the four Princeton District postal areas"></div>
+        <p id="load-status" class="load-status" role="status">Loading district boundaries and billing data…</p>
+        <p id="context-status" class="context-status" role="status" hidden></p>
+        <aside id="legend" class="legend" aria-label="Map color legend" hidden></aside>
+      </div>
+      <footer class="map-source" id="map-source" hidden></footer>
+    </section>
+    <aside id="notes" class="notes" aria-label="Analytical field notes" tabindex="-1">
+      <div class="note-heading">
+        <div>
+          <p class="eyebrow">Analytical field notes</p>
+          <h2 id="scope">Princeton District</h2>
+          <p id="scope-detail" class="detail"></p>
+        </div>
+        <button id="reset" type="button" disabled>Reset filters</button>
+      </div>
+      <div class="filters">
+        <label>Postal area<select id="postal" disabled><option value="all">Entire district</option></select></label>
+        <label>Customer segment<select id="segment" disabled>
+          <option value="all">All segments</option><option value="RESIDENTIAL">Residential</option>
+          <option value="COMMERCIAL">Commercial</option><option value="INDUSTRIAL">Industrial</option>
+        </select></label>
+      </div>
+      <div id="analysis" hidden>
+        <section class="section" aria-labelledby="totals-heading">
+          <h3 id="totals-heading">Billing overview</h3>
+          <dl id="totals" class="totals" aria-live="polite"></dl>
+        </section>
+        <section class="section" aria-labelledby="comparison-heading">
+          <h3 id="comparison-heading">Geographic comparison</h3>
+          <p id="comparison-detail" class="detail"></p>
+          <ul id="comparison" class="comparison"></ul>
+        </section>
+        <section class="section" aria-labelledby="composition-heading">
+          <h3 id="composition-heading">Customer composition</h3>
+          <div id="composition"></div>
+        </section>
+        <footer class="notes-source" id="notes-source"></footer>
+      </div>
+    </aside>
+  </main>
+</body>
+</html>

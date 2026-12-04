@@ -2,7 +2,7 @@
 
 EnergyAtlas is a static, map-centered application for exploring regional energy consumption, billing, and hypothetical savings using real geography and synthetic customer data. It is a practical project for the Codex Solutions Practitioner learning journey.
 
-**Status:** Stage 03 geographic foundation is ready for review. The pilot is localized to New Jersey, United States, using USD and the en-US locale.
+**Status:** Stage 04 Architectural Map Prototype is ready for visual review. The pilot is localized to New Jersey, United States, using USD and the en-US locale.
 
 Python writes local Delta Lake data. DuckDB validates and aggregates it for JSON export. Geographic boundaries are delivered as GeoJSON. HTML, CSS, vanilla JavaScript, and Leaflet will provide the map and analytics, served over lightweight HTTP without a persistent application backend.
 
@@ -32,6 +32,16 @@ python -m pytest -q
 The generator creates a new local Delta Lake table under `data/energy_billing/`. See the [synthetic data guide](docs/synthetic-data.md) for configuration, safe regeneration, schema, and dataset quality.
 
 The processor validates the Delta snapshot and exports the aggregates to `web/generated/energy_analytics.json`. See the [analytical data contract](docs/analytical-data-contract.md) for the JSON format and the [functional calculation specification](docs/functional-calculations.md) for business formulas and acceptance checks.
+
+## Run the atlas
+
+The prototype needs the three generated assets under `web/generated/`. Keep existing valid assets. If any are missing, follow the checksum-gated [geographic preparation and analytics commands](docs/geographic-design.md#reproduce-acquisition-and-preparation).
+
+```sh
+python -m http.server 3000 --bind 0.0.0.0 --directory web
+```
+
+Open `http://localhost:3000/` when running on your own machine. Serve only `web/`, which keeps Delta and raw geography outside the document root. See the [visual design specification](docs/visual-design.md) for behavior, limitations, and validation. Run `node --test tests/atlas-data.test.mjs` after asset preparation.
 
 ## Roadmap
 
