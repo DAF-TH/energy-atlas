@@ -10,9 +10,9 @@ from urllib.error import URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 if __package__:
-    from .release_files import MANIFEST, PRODUCT, PUBLIC, SITE
+    from .release_files import DEPLOYMENT_CONTROL_FILES, HTTP_PUBLIC, MANIFEST, PRODUCT, PUBLIC, SITE
 else:
-    from release_files import MANIFEST, PRODUCT, PUBLIC, SITE
+    from release_files import DEPLOYMENT_CONTROL_FILES, HTTP_PUBLIC, MANIFEST, PRODUCT, PUBLIC, SITE
 
 MAX_FILE_BYTES = 4 * 1024 * 1024
 
@@ -49,10 +49,14 @@ def verify(base, trusted_manifest, revision, version):
     def fetch(path):
         # Paths come only from the public allowlist. Refresh release caches without following redirects.
         request = Request(f"{base}{path}?revision={revision}", headers={"Cache-Control": "no-cache"})
-        with opener.open(request, timeout=10) as response:
-            if response.status != 200:
-                raise ValueError(f"Expected HTTP 200 for {path}.")
-            content = response.read(MAX_FILE_BYTES + 1)
+        try:
+            with opener.open(request, timeout=10) as response:
+                if response.status != 200:
+                    raise ValueError(f"Expected HTTP 200 for {path}.")
+                content = response.read(MAX_FILE_BYTES + 1)
+        except URLError as exc:
+            exc.add_note(f"Public file: {path}")
+            raise
         if len(content) > MAX_FILE_BYTES:
             raise ValueError(f"Published file exceeds verification limit: {path}")
         return content
@@ -60,6 +64,8 @@ def verify(base, trusted_manifest, revision, version):
     if fetch(MANIFEST) != trusted_manifest:
         raise ValueError("Published checksum manifest differs from trusted build evidence.")
     for path, expected in sorted(entries.items()):
+        if path in DEPLOYMENT_CONTROL_FILES:
+            continue  # Verified in the build; not an HTTP runtime asset.
         content = fetch(path)
         if sha256(content).hexdigest() != expected:
             raise ValueError(f"Published checksum mismatch: {path}")
@@ -90,10 +96,11 @@ if __name__ == "__main__":
         try:
             verify(SITE, manifest, args.revision, args.version)
         except (URLError, OSError, ValueError) as exc:
+            detail = " ".join([str(exc), *getattr(exc, "__notes__", [])])
             if attempt == 6:
-                parser.exit(1, f"Public verification failed: {exc}\n")
-            print(f"Public verification attempt {attempt} failed: {exc}", flush=True)
+                parser.exit(1, f"Public verification failed: {detail}\n")
+            print(f"Public verification attempt {attempt} failed: {detail}", flush=True)
             sleep(10)
         else:
-            print(f"Public manifest and all {len(PUBLIC) - 1} runtime file checksums verified.")
+            print(f"Public manifest and all {len(HTTP_PUBLIC) - 1} runtime file checksums verified.")
             break
