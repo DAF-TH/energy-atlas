@@ -2,7 +2,7 @@
 
 Use the [full setup sequence](setup.md). Unit and integration suites run with `npm test` and `npm run test:integration`. The existing Python suite runs with `python -m pytest -q`. Run `npm run test:browser` after assembling the candidate. It serves an explicit copy of the packaged runtime under `/energy-atlas/`, forces tile failure, and exercises map controls, keyboard and pointer slider interactions, loading and error routes, financial safeguards, exact legend thresholds, responsiveness and attribution. It saves failure screenshots and traces in ignored `test-results/`. Set `EA_WEB_ROOT` to the extracted ZIP's `web/` directory to test that copy. Run the separate live smoke with `EA_LIVE=1 npm run test:browser -- --grep 'opt-in live'` only where the OSM tile host is authorized.
 
-Targeted axe rules check accessible labels and names, language, title and contrast at desktop, laptop and mobile sizes. Playwright verifies native keyboard and pointer interactions, debounced status output, textual availability states, viewport preservation, and absence of horizontal overflow. This evidence does not certify WCAG conformance. Independent screen-reader, Windows, and cross-browser review remain pending.
+Targeted axe rules check accessible labels and names, language, title and contrast at desktop, laptop and mobile sizes. Playwright verifies native keyboard and pointer interactions, debounced status output, textual availability states, viewport preservation, and absence of horizontal overflow. This evidence does not certify WCAG conformance. The Product Owner accepted the lack of independent physical Windows and real screen-reader testing for the initial v1.0.0 synthetic-data demonstration. Those checks remain open, along with cross-browser review.
 
 ## Dependency inventory
 
@@ -21,7 +21,7 @@ Local `npm ci` and `pip check` passed. The npm registry audit reported zero know
 
 The explicit package allowlist contains the app shell, vendored Leaflet and license, three approved runtime files, notices, release metadata, and checksums. The runtime excludes the original Census snapshot, customer Delta records, and development tooling. The engineering repo includes the identified U.S. Census Bureau federal source extract with attribution and provenance. The TIGERweb layer identifies the Bureau as the source, and U.S. federal government works are generally outside U.S. copyright under 17 USC §105. [Census layer](https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/PUMA_TAD_TAZ_UGA_ZCTA/MapServer/1?f=pjson) · [17 USC §105](https://www.law.cornell.edu/uscode/text/17/105)
 
-The Product Owner selected All Rights Reserved for original material. Official packaging is blocked until the legal rights holder is confirmed and the rights notice finalized. Third-party licenses remain intact. Windows and screen-reader checks are documented for [manual qualification](manual-qualification.md). [IP governance](intellectual-property.md)
+The Product Owner selected All Rights Reserved for original material. The Product Owner confirmed attribution to Daniel Alberto Falcon dos Santos, to the extent applicable rights are held. Official packaging validates the finalized proprietary notice and the existing release authorization evidence. Third-party licenses remain intact. Windows and screen-reader checks are documented for [manual qualification](manual-qualification.md). [IP governance](intellectual-property.md)
 
 ## Stage 06-A/B local results
 

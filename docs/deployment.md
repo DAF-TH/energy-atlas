@@ -5,7 +5,7 @@ The intended URL is `https://daf-th.github.io/energy-atlas/`. GitHub reports Act
 ## Release sequence
 
 1. Qualify the draft candidate and complete independent review.
-2. Obtain Product Owner acceptance and confirm the legal rights holder. Replace the pending notice with the approved, verified notice before qualifying and merging the final source. Use `Rights-holder status: Confirmed.` and `Copyright © 2026 <verified legal name>. All rights reserved.` with the actual name and no placeholder.
+2. Obtain Product Owner merge approval. Preserve the finalized notice with attribution to Daniel Alberto Falcon dos Santos as confirmed by the Product Owner, to the extent applicable rights are held. The initial v1.0.0 demonstration carries the accepted Windows and real screen-reader qualification limitations.
 3. Merge only after separately authorized approval. Run the required push-to-`main` Quality gates workflow on the exact merged revision. The PR check is evidence for the candidate only.
 4. After explicit release authorization, the authorized owner creates an **annotated** `v1.0.0` tag on that exact qualified revision. Record the SHA and successful main-push run ID as approval evidence. Preserve the tag.
 5. Manually dispatch **Deploy an authorized release to Pages** from `main`. Enter version `1.0.0`, the full approved revision, and its successful CI run ID. The workflow rejects wrong refs, mismatched tags or revisions, and qualification evidence other than a successful Quality gates push to `main` for that exact revision. It checks live evidence through the GitHub API.

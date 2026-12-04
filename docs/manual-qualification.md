@@ -1,6 +1,6 @@
 # Manual release qualification
 
-Windows and real screen-reader testing are pending physical qualification. Automated Chromium and targeted axe checks are separate evidence and do not certify full accessibility compliance.
+Independent physical Windows execution and real screen-reader interaction remain unqualified. The Product Owner accepted both limitations for the initial v1.0.0 synthetic-data demonstration. The procedures below remain open for future qualification. Automated Chromium and targeted axe checks are separate evidence and do not certify full accessibility compliance.
 
 ## Windows PowerShell
 

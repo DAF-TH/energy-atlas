@@ -1,6 +1,6 @@
 """Release tests use disposable repositories and synthetic authorization evidence."""
 
-from hashlib import sha256
+from hashlib import file_digest, sha256
 import json
 import subprocess
 from zipfile import ZipFile
@@ -16,6 +16,7 @@ def run_git(root, *args):
 
 @pytest.fixture
 def release_source(tmp_path, monkeypatch):
+    approved_notice = (pkg.ROOT / "RIGHTS_NOTICE.txt").read_bytes()
     root = tmp_path / "source"
     root.mkdir()
     run_git(root, "init", "--quiet")
@@ -36,10 +37,7 @@ def release_source(tmp_path, monkeypatch):
             generated[path.name] = (len(content), sha256(content).hexdigest())
     for name in pkg.NOTICES:
         (root / name).write_text("Fixture notice\n", encoding="utf-8")
-    (root / "RIGHTS_NOTICE.txt").write_text(
-        "Rights-holder status: Confirmed.\nCopyright © 2026 Test Fixture. All rights reserved.\n",
-        encoding="utf-8",
-    )
+    (root / "RIGHTS_NOTICE.txt").write_bytes(approved_notice)
     (root / "requirements.txt").write_text("")
     (root / "sources/census").mkdir(parents=True)
     (root / "sources/census/princeton-zcta-2020.json").write_text("{}")
@@ -57,6 +55,13 @@ def release_source(tmp_path, monkeypatch):
     return root, revision, qualification
 
 
+def verify_archive_checksum(directory, expected_name):
+    checksum, filename = (directory / f"{expected_name}.sha256").read_text().rstrip("\n").split("  ")
+    assert filename == expected_name
+    with (directory / filename).open("rb") as stream:
+        assert file_digest(stream, "sha256").hexdigest() == checksum
+
+
 def test_candidate_preserves_dirty_source_disclosure_and_rights(release_source, tmp_path):
     root, revision, _ = release_source
     (root / "web/index.html").write_text("Modified candidate")
@@ -66,6 +71,7 @@ def test_candidate_preserves_dirty_source_disclosure_and_rights(release_source, 
     assert metadata["revision"] == revision and metadata["tracked_source_dirty"]
     assert metadata["qualification"] == "release-candidate"
     assert not (out / pkg.OFFICIAL_ZIP_NAME).exists()
+    verify_archive_checksum(out, pkg.ZIP_NAME)
     with ZipFile(out / pkg.ZIP_NAME) as archive:
         assert archive.read("web/RIGHTS_NOTICE.txt") == (root / "RIGHTS_NOTICE.txt").read_bytes()
 
@@ -80,7 +86,7 @@ def test_official_archives_equal_pages_tree_and_are_deterministic(release_source
         assert not (out / pkg.ZIP_NAME).exists()
         archive_path = out / pkg.OFFICIAL_ZIP_NAME
         archives.append(archive_path.read_bytes())
-        assert (out / f"{pkg.OFFICIAL_ZIP_NAME}.sha256").read_text().split()[0] == sha256(archives[-1]).hexdigest()
+        verify_archive_checksum(out, pkg.OFFICIAL_ZIP_NAME)
         with ZipFile(archive_path) as archive:
             paths = {f"web/{path}" for path in pkg.PUBLIC}
             assert set(archive.namelist()) == paths | {"STARTUP.txt", "SHA256SUMS.txt"}

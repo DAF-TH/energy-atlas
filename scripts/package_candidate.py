@@ -150,7 +150,7 @@ def package(output, release_version, *, official=False, approved_revision=None, 
             info.create_system = 3
             info.external_attr = 0o100644 << 16
             bundle.writestr(info, raw, compress_type=ZIP_DEFLATED, compresslevel=9)
-    (output / f"{archive.name}.sha256").write_bytes(f"{digest(archive)}  {ZIP_NAME}\n".encode())
+    (output / f"{archive.name}.sha256").write_bytes(f"{digest(archive)}  {archive.name}\n".encode())
     print(f"{archive}: {digest(archive)}")
 
 

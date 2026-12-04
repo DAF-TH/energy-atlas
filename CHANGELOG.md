@@ -9,4 +9,4 @@
 - Prepare controlled Pages deployment and portable demo packaging for separately authorized release.
 
 - Separate candidate and official packaging, bind release authorization to the tagged qualified revision, and verify public files against trusted build evidence.
-- Record the proprietary public-evaluation policy and pending legal rights-holder confirmation.
+- Finalize the proprietary public-evaluation notice with Product Owner-confirmed attribution and correct the official archive checksum filename.
