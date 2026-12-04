@@ -126,3 +126,12 @@ def test_geographic_migration_preserves_all_customer_values(tmp_path):
         feature["properties"]["postal_code"] for feature in json.loads(geography.read_text())["features"]
     }
     assert sum(Decimal(row["known_avoidable_cost"]) for row in after["records"]) == Decimal("182424.352400")
+
+
+def test_checksum_mismatch_preserves_generated_geometry(tmp_path):
+    source = source_extract(tmp_path)
+    output = tmp_path / "geometry.geojson"
+    output.write_text("approved output")
+    with pytest.raises(ValueError, match="SHA-256 mismatch"):
+        prepare(source, LABELS, "code", "fixture", "fixture", output, expected_sha256="0" * 64)
+    assert output.read_text() == "approved output"

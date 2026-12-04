@@ -1,0 +1,4 @@
+# Preserve the approved download and vendored/runtime bytes across checkouts.
+sources/census/princeton-zcta-2020.geojson -text
+web/** -text
+THIRD_PARTY_NOTICES.md text eol=lf

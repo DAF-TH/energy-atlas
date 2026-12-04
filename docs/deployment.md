@@ -1,0 +1,9 @@
+# Controlled GitHub Pages deployment
+
+The intended URL is `https://daf-th.github.io/energy-atlas/`. The Pages API reports publishing source **GitHub Actions** and the `github-pages` environment branch policy allows `main`. No production deployment was executed at Stage 06-A/B. A branch policy is currently present. A required-reviewer protection rule was not reported.
+
+During authorized 06-D, dispatch **Authorize candidate deployment to Pages** on `main`, enter `1.0.0` and the exact approved 40-character SHA. A repository owner must separately approve the requested production revision and should configure an environment reviewer where supported. The workflow rejects feature-branch dispatch, malformed inputs, and revisions outside the history of the selected main commit. Run the same workflow with a previously qualified SHA on `main` to roll back. Confirm the deployed revision through `release.json` after the HTTPS smoke test.
+
+The build uses read-only repository and Pages permissions. The deploy job alone uses `pages: write` and `id-token: write` and targets the `github-pages` environment. A concurrency group serializes deployments. The candidate allowlist excludes engineering dependencies, raw data, tests and browser captures. The production path uploads only the qualified `web/` tree. OpenStreetMap attribution and caching remain in effect. Review the [current provider policy](https://operations.osmfoundation.org/policies/tiles/) before dispatch.
+
+Workflow actions are pinned to verified GitHub tag commits for checkout 4.4.0, setup-python 5.6.0, setup-node 4.4.0, upload-artifact 4.6.2, configure-pages 5.0.0, upload-pages-artifact 3.0.1 and deploy-pages 4.0.5. Build, artifact, and deployment permissions follow the official action definitions. [GitHub deploy-pages](https://github.com/actions/deploy-pages/tree/v4.0.5) · [GitHub upload-pages-artifact](https://github.com/actions/upload-pages-artifact/tree/v3.0.1)

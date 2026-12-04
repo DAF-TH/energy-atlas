@@ -68,3 +68,7 @@ All 40 Python tests and six native Node tests passed. Chromium verified live des
 Added the 0–30% scenario control, independent ZIP savings metrics, a fixed 30% moss reference scale, and complete-projection safeguards. The mathematical engine accepts whole percentage points through 100%. BigInt products and exact ratios preserve precision to display. The [decision support specification](decision-support.md) records DS-01–03. FCS v1.1 records FCS-R01–R06 and retains all 13 calculations and reference values.
 
 The Python suite passed 40 tests and the Node suite passed 14 tests. Chromium passed live desktop, laptop, and mobile scenario checks, keyboard and filter interactions, and a simulated tile fallback. Isolated browser fixtures verified missing rates and inconsistent billing at ZIP and district scope without changing pilot data. The nine review screenshots are available from the Stage 05 task. The local initial payload is 267,352 bytes before compression and tiles, including 58,664 bytes of unchanged generated data. The protective draft checkpoint awaits independent engineering and Product Owner review.
+
+## Stage 06-A/B — Quality and delivery
+
+Branched from the merged Stage 05 baseline. Preserved the exact Census extract, added deterministic preparation and packaging, hardened scenario scope and operand checks, and added local, browser and hosted quality gates. The candidate excludes generated data from source control. No production deployment or official release was executed. See [Quality & Delivery](quality-delivery.md).

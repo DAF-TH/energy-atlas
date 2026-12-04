@@ -43,7 +43,7 @@ def validate_polygons(polygons):
         raise ValueError("Selected ZCTAs overlap or have inconsistent shared edges")
 
 
-def prepare(source, labels, zip_field, source_url, vintage, output, tolerance=15):
+def prepare(source, labels, zip_field, source_url, vintage, output, tolerance=15, expected_sha256=None):
     if len(labels) != 4 or any(
         len(code) != 5 or not code.isascii() or not code.isdigit() or not label.strip()
         for code, label in labels.items()
@@ -52,6 +52,9 @@ def prepare(source, labels, zip_field, source_url, vintage, output, tolerance=15
     if not 0 <= tolerance <= 30:
         raise ValueError("Simplification tolerance must be between 0 and 30 meters")
     raw = source.read_bytes()
+    digest = sha256(raw).hexdigest()
+    if expected_sha256 is not None and digest != expected_sha256:
+        raise ValueError(f"Geographic source SHA-256 mismatch: {digest}")
     collection = json.loads(raw)
     if collection.get("type") != "FeatureCollection" or "crs" in collection:
         raise ValueError("Source must be an RFC 7946 WGS84 FeatureCollection")
@@ -121,7 +124,7 @@ def prepare(source, labels, zip_field, source_url, vintage, output, tolerance=15
     return {
         "territory_area_km2": territory.area / 1_000_000,
         "territory_compactness": 4 * pi * territory.area / territory.length**2,
-        "source_sha256": sha256(raw).hexdigest(),
+        "source_sha256": digest,
         "bounds": list(union_all(list(simplified.values())).bounds),
         "neighbors": neighbors,
         "source_vertices": sum(int(get_num_coordinates(polygon)) for polygon in polygons.values()),
@@ -134,6 +137,7 @@ def prepare(source, labels, zip_field, source_url, vintage, output, tolerance=15
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, required=True)
+    parser.add_argument("--sha256", required=True, help="Approved source checksum")
     parser.add_argument("--labels", type=Path, required=True, help="JSON object from ZIP strings to labels")
     parser.add_argument("--zip-field", required=True, help="ZIP property in the source features")
     parser.add_argument("--source-url", required=True)
@@ -144,7 +148,7 @@ def main():
     try:
         labels = json.loads(args.labels.read_text(encoding="utf-8"))
         report = prepare(args.source, labels, args.zip_field, args.source_url, args.vintage,
-                         args.output, args.tolerance)
+                         args.output, args.tolerance, args.sha256)
     except (ValueError, ArithmeticError, AttributeError, KeyError, TypeError, OSError, GEOSException) as exc:
         parser.exit(1, f"Geographic preparation failed: {exc}\n")
     print(json.dumps(report, indent=2))

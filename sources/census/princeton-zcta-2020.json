@@ -1,0 +1,12 @@
+{
+  "publisher": "U.S. Census Bureau",
+  "dataset": "TIGERweb 2020 Census ZIP Code Tabulation Areas",
+  "vintage": "2020-01-01",
+  "retrieval_date_utc": "2026-12-04",
+  "output_crs": "EPSG:4326",
+  "source": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/PUMA_TAD_TAZ_UGA_ZCTA/MapServer/1/query?where=ZCTA5+IN+%28%2708540%27%2c%2708542%27%2c%2708550%27%2c%2708534%27%2c%2708536%27%2c%2708544%27%29&outFields=ZCTA5&returnGeometry=true&outSR=4326&f=geojson",
+  "sha256": "2d84fc9e4e21055714a76700e9b260b455d22fcb8f7e6929c4f8a4a66c161a51",
+  "bytes": 230645,
+  "zip_field": "ZCTA5",
+  "tolerance_m": 15
+}
