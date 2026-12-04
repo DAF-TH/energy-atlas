@@ -15,10 +15,10 @@ from scripts.process_analytics import process
 PILOT = Path(__file__).resolve().parents[1] / "config/pilot.json"
 PERIOD = date(2026, 11, 1)
 REFERENCE_AREAS = {
-    "PROVISIONAL-01": (250, Decimal("209982.39"), Decimal("48158.93")),
-    "PROVISIONAL-02": (250, Decimal("241351.73"), Decimal("52038.60")),
-    "PROVISIONAL-03": (250, Decimal("181160.19"), Decimal("42955.15")),
-    "PROVISIONAL-04": (250, Decimal("279483.78"), Decimal("57271.95")),
+    "08540": (250, Decimal("209982.39"), Decimal("48158.93")),
+    "08542": (250, Decimal("241351.73"), Decimal("52038.60")),
+    "08550": (250, Decimal("181160.19"), Decimal("42955.15")),
+    "08534": (250, Decimal("279483.78"), Decimal("57271.95")),
 }
 
 
@@ -48,7 +48,7 @@ def test_pilot_export_reconciles_at_each_filter_grain(pilot_snapshot, tmp_path):
     assert payload["metadata"] == {
         "schema_version": "1.0", "dataset": "energy_billing", "country": "US",
         "state": "NJ", "currency": "USD", "locale": "en-US",
-        "billing_period": "2026-11-01", "synthetic": True, "geographic_status": "provisional",
+        "billing_period": "2026-11-01", "synthetic": True, "geographic_status": "census_zcta",
     }
     records = payload["records"]
     assert len(records) == 8

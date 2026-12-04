@@ -10,11 +10,13 @@
     "COMMERCIAL": 150,
     "INDUSTRIAL": 0
   },
+  "geographic_status": "census_zcta",
+  "postal_generation_order": ["08540", "08542", "08550", "08534"],
   "postal_areas": {
-    "PROVISIONAL-01": {"RESIDENTIAL": 230, "COMMERCIAL": 20},
-    "PROVISIONAL-02": {"RESIDENTIAL": 200, "COMMERCIAL": 50},
-    "PROVISIONAL-03": {"RESIDENTIAL": 245, "COMMERCIAL": 5},
-    "PROVISIONAL-04": {"RESIDENTIAL": 175, "COMMERCIAL": 75}
+    "08540": {"RESIDENTIAL": 230, "COMMERCIAL": 20},
+    "08542": {"RESIDENTIAL": 200, "COMMERCIAL": 50},
+    "08550": {"RESIDENTIAL": 245, "COMMERCIAL": 5},
+    "08534": {"RESIDENTIAL": 175, "COMMERCIAL": 75}
   },
   "profiles": {
     "RESIDENTIAL": {

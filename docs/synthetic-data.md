@@ -1,6 +1,8 @@
 # Synthetic billing data
 
-Stage 01 produces the local `data/energy_billing/` Delta Lake table at one record per customer per billing period. All customer identifiers, consumption values, and tariff assumptions are synthetic. The `PROVISIONAL-01` through `PROVISIONAL-04` labels are placeholders with no verified geographic meaning. See the [A01 localization amendment](project-brief-amendment-a01.md) for the New Jersey pilot and Stage 03 ZIP and ZCTA requirements.
+Stage 01 produces the local `data/energy_billing/` Delta Lake table at one record per customer per billing period. All customer identifiers, consumption values, and tariff assumptions are synthetic. Stage 03 mapped the four historical provisional keys to verified Census ZCTA identifiers. See the [A01 localization amendment](project-brief-amendment-a01.md) for the New Jersey pilot and Stage 03 ZIP and ZCTA requirements.
+
+For deterministic postal migration, set `postal_generation_order` to the new ZIP strings in the old area order. If omitted, the generator sorts the keys as before. See the [geographic migration plan](geographic-design.md#deterministic-migration).
 
 ## Generate and validate
 
@@ -54,9 +56,9 @@ Delta read-back verified **1,000 records and 1,000 distinct customers**, totalin
 
 | Postal area | Residential | Commercial | Total customers | Energy (kWh) | Billed (USD) |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| PROVISIONAL-01 | 230 | 20 | 250 | 209,982.39 | 48,158.93 |
-| PROVISIONAL-02 | 200 | 50 | 250 | 241,351.73 | 52,038.60 |
-| PROVISIONAL-03 | 245 | 5 | 250 | 181,160.19 | 42,955.15 |
-| PROVISIONAL-04 | 175 | 75 | 250 | 279,483.78 | 57,271.95 |
+| 08540 | 230 | 20 | 250 | 209,982.39 | 48,158.93 |
+| 08542 | 200 | 50 | 250 | 241,351.73 | 52,038.60 |
+| 08550 | 245 | 5 | 250 | 181,160.19 | 42,955.15 |
+| 08534 | 175 | 75 | 250 | 279,483.78 | 57,271.95 |
 
 The generated local table passed schema, population, bounds, and billing checks. The automated suite passed 15 tests using temporary directories, including deterministic read-back, invalid configuration, preservation of leading zeros, and protection of existing output.

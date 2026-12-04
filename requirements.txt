@@ -5,3 +5,7 @@ pytest==9.2.0
 
 # Stage 02: local SQL validation and aggregation
 duckdb==2.0.1
+
+# Stage 03: polygon coverage validation and local meter-based projection
+shapely==2.1.2
+pyproj==3.7.2

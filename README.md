@@ -2,9 +2,11 @@
 
 EnergyAtlas is a static, map-centered application for exploring regional energy consumption, billing, and hypothetical savings using real geography and synthetic customer data. It is a practical project for the Codex Solutions Practitioner learning journey.
 
-**Status:** Stage 02 analytical processing is complete and awaiting review. The pilot is localized to New Jersey, United States, using USD and the en-US locale.
+**Status:** Stage 03 geographic foundation is ready for review. The pilot is localized to New Jersey, United States, using USD and the en-US locale.
 
 Python writes local Delta Lake data. DuckDB validates and aggregates it for JSON export. Geographic boundaries are delivered as GeoJSON. HTML, CSS, vanilla JavaScript, and Leaflet will provide the map and analytics, served over lightweight HTTP without a persistent application backend.
+
+Stage 03 verified the four Princeton District Census ZCTAs and migrated the analytical keys. See the [geographic design](docs/geographic-design.md) for acquisition, preparation, and live basemap limitations.
 
 ## Local setup
 

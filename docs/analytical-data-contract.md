@@ -2,6 +2,8 @@
 
 Run `python scripts/process_analytics.py` from the repository root with the pinned environment active. The default input is `data/energy_billing/` and the generated asset is `web/generated/energy_analytics.json`. Use `--source`, `--config`, or `--output` to select alternate local inputs or a separate destination. Both default data locations are Git-ignored.
 
+The `geographic_status` field comes from pilot configuration when provided and defaults to `provisional`. Use `census_zcta` only for the verified Census geography workflow in the [geographic design](geographic-design.md).
+
 ## Snapshot and validation
 
 The processor reads a local Delta transaction snapshot using deltalake 1.7.0 with the DataFusion Arrow reader, normalizes text returned as Arrow string views with PyArrow 26.0.1, and registers that table in an in-memory DuckDB 2.0.1 connection. This path has been tested with deleted Delta rows and requires no DuckDB Delta extension or network service.
@@ -22,7 +24,7 @@ The top-level object contains `metadata` and `records`. The default metadata is:
   "locale": "en-US",
   "billing_period": "2026-11-01",
   "synthetic": true,
-  "geographic_status": "provisional"
+  "geographic_status": "census_zcta"
 }
 ```
 
