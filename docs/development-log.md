@@ -1,0 +1,28 @@
+# Development log
+
+## Stage 00 — Project Foundation
+
+Established the repository layout, architecture, acceptance checks, and local Python setup. The initial checkout contained the README, the approved brief, and the engineering instructions. The brief and engineering instructions were preserved.
+
+### Decisions and lessons
+
+- Target Python 3.12 for the local development environment. Git 2.56.1 and Python 3.12.14 were available in Cloud. Direct requirements are pinned to the versions exercised in onboarding. Transitive dependencies resolve through pip.
+- Stage 01 uses `deltalake` for Delta Lake writes, `pyarrow` for explicit schemas and Decimal data, and `pytest` for tests. DuckDB is included for Stage 02 SQL validation and aggregation. Onboarding exercised the packages together, including the DataFusion-backed Delta-to-Arrow read followed by DuckDB aggregation. The final integration and export contract are Stage 02 decisions.
+- Use empty Git placeholders for future components. Keep local datasets and generated browser exports in separate ignored locations so the eventual static server serves only public assets.
+- Leaflet is approved by the brief. Its version and delivery method, any geographic tooling, and browser automation tooling remain open until their stages need them.
+
+### Open prerequisites
+
+- Stage 01 precedes territory selection. Review the proposed customer count and segment mix, then agree on configurable provisional string postal codes, seed, billing period, and currency before the first generation run. Final geographic and currency assumptions remain subject to pilot feasibility.
+- Stage 02 must specify how aggregates preserve the weighted avoidable cost and missing-rate coverage. Verify that distinct counts remain correct across filters under the one-period, one-record-per-customer contract.
+- Stage 03 must confirm polygon availability, licensing and attribution, and whether a proxy is needed. Confirm how map assets support local operation.
+
+Stage 01 is technically ready to begin once Stage 00 is reviewed and the generation assumptions are agreed.
+
+## Stage 01 — Synthetic Data Foundation
+
+Gate 00 was approved. Created the configurable generator and the local `data/energy_billing/` Delta Lake table. The approved seed and provisional area distribution produced 1,000 unique customer-period records. The generated table passed direct read-back, schema, population, and billing checks. `python -m pytest -q` passed all 15 tests.
+
+A clamped lognormal models differences in customer consumption with only Python's standard library. Decimal rounding uses the stored consumption as the billing input so the bill can be independently reconciled. Delta stores textual identifiers as strings. DataFusion can materialize them as Arrow string views, so schema validation checks the Delta contract directly and reproducibility compares logical row values.
+
+Stage 02 can use this validated table after review. Pilot geography and the browser aggregate contract remain open. See the [synthetic data guide](synthetic-data.md) for the full quality assessment and regeneration instructions.

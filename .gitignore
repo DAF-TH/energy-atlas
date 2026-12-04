@@ -1,0 +1,16 @@
+# Local environments and credentials
+.venv/
+.env
+.env.*
+
+# Python and test artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local datasets and generated browser assets
+/data/*
+!/data/.gitkeep
+/web/generated/
